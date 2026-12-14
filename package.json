@@ -40,7 +40,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "jsdom": "31.1.0",
+    "jsdom": "31.2.0",
     "knip": "6.55.0",
     "postcss": "8.5.34",
     "tailwindcss": "4.3.5",
