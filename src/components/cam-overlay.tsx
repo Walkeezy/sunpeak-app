@@ -2,19 +2,17 @@
 
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useMessages } from '@/i18n/messages-provider';
-import type { Temperature } from '@/services/temperatureData';
 import type { Webcam } from '@/services/webcamData';
 import { convertToLargeRoundshotUrl } from '@/utils/convertToLargeRoundshotUrl';
 import { withRefreshQuery } from '@/utils/generateRefreshQuery';
 import { joinClasses } from '@/utils/joinClasses';
-import type { NearestMeasurement } from '@/utils/nearestMeasurement';
-import { Caption } from './caption';
+import { Caption, type NearestStation } from './caption';
 import { CloseIcon } from './icons/close';
 import { LoadingIcon } from './icons/loading';
 
 type Props = {
   webcam: Webcam;
-  nearest?: NearestMeasurement<Temperature>;
+  nearest?: NearestStation;
   refreshQuery: string;
   onClose: () => void;
 };
