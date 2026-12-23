@@ -121,7 +121,7 @@ export const Caption: FC<Props> = ({ webcam, nearest }) => {
             {/* No-break spaces, so a line only breaks between two readings */}
             {stationReadings(nearest.station, messages, locale)
               .map((reading) => reading.replaceAll(' ', '\u00a0'))
-              .join(' · ')}
+              .join('\u00a0· ')}
           </p>
           <p className="text-firn/70">
             {stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale)}
