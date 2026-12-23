@@ -62,6 +62,8 @@ export const en: Messages = {
     search: 'Search webcams and places',
     searchPlaceholder: 'Webcam or place',
     searchNoResults: 'Nothing found for “{query}”',
+    recentlyViewed: 'Recently viewed',
+    clearRecentlyViewed: 'Clear',
     closeSearch: 'Close search',
     webcamCountOne: '1 webcam',
     webcamCount: '{count} webcams',

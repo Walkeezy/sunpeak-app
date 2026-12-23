@@ -9,6 +9,7 @@ import { formatWebcamCount } from '@/utils/formatWebcamCount';
 import { joinClasses } from '@/utils/joinClasses';
 import { webcamsPath } from '@/utils/paths';
 import type { Place } from '@/utils/places';
+import { clearRecentlyViewed, readRecentlyViewed, resolveRecentlyViewed } from '@/utils/recentlyViewed';
 import { searchWebcams } from '@/utils/searchWebcams';
 import { CloseIcon } from './icons/close';
 import { SearchIcon } from './icons/search';
@@ -24,15 +25,18 @@ type Props = {
 const resultClasses =
   'focus:bg-tinte/10 hover:bg-tinte/10 flex w-full items-baseline justify-between gap-3 px-4 py-2 text-left outline-none';
 
-// Finds a webcam or a place by name and takes the map there. Arrow keys walk from the field through the
+// Finds a webcam or a place by name and takes the map there. While the field is empty it offers the last viewed
+// ones, so a known place is two taps away. Arrow keys walk from the field through the
 // results, Enter takes the first result, Escape and a tap on the map close the panel
 export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelectPlace, onClose }) => {
   const { app, nav } = useMessages();
   const locale = useLocale();
   const [query, setQuery] = useState('');
+  const [recentEntries, setRecentEntries] = useState(readRecentlyViewed);
   const panelRef = useRef<HTMLDivElement>(null);
-  const results = searchWebcams(query, webcams, places);
+  const inputRef = useRef<HTMLInputElement>(null);
   const hasQuery = query.trim() !== '';
+  const results = hasQuery ? searchWebcams(query, webcams, places) : resolveRecentlyViewed(recentEntries, webcams, places);
 
   // Focus returns to the search button when the panel closes
   useEffect(() => {
@@ -77,6 +81,13 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
     onClose();
   };
 
+  const clearRecent = () => {
+    clearRecentlyViewed();
+    setRecentEntries([]);
+    // The button disappears with the list
+    inputRef.current?.focus();
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -110,6 +121,7 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
           <SearchIcon size={18} />
         </span>
         <input
+          ref={inputRef}
           // A text field: the search type adds the browser's own clear button next to the panel's close button
           type="text"
           inputMode="search"
@@ -142,8 +154,25 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
         </button>
       </div>
 
-      {hasQuery && (
-        <ul className="border-tinte/10 max-h-[50vh] overflow-y-auto border-t py-1" aria-label={app.search}>
+      {!hasQuery && results.length > 0 && (
+        <div className="border-tinte/10 text-tinte/70 flex items-center justify-between border-t pt-1 pr-1 pl-4 text-sm">
+          <span aria-hidden="true">{app.recentlyViewed}</span>
+          <button
+            type="button"
+            onClick={clearRecent}
+            aria-label={`${app.recentlyViewed}: ${app.clearRecentlyViewed}`}
+            className="hover:bg-tinte/10 flex h-9 items-center rounded-md px-3"
+          >
+            {app.clearRecentlyViewed}
+          </button>
+        </div>
+      )}
+
+      {(hasQuery || results.length > 0) && (
+        <ul
+          className={joinClasses(['max-h-[50vh] overflow-y-auto', hasQuery ? 'border-tinte/10 border-t py-1' : 'pb-1'])}
+          aria-label={hasQuery ? app.search : app.recentlyViewed}
+        >
           {results.length === 0 ? (
             <li className="text-tinte/70 px-4 py-3 text-sm">{fill(app.searchNoResults, { query: query.trim() })}</li>
           ) : (

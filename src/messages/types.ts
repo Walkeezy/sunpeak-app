@@ -62,6 +62,9 @@ export type Messages = {
     search: string;
     searchPlaceholder: string;
     searchNoResults: string;
+    // The last viewed places and webcams, listed while the search field is empty
+    recentlyViewed: string;
+    clearRecentlyViewed: string;
     closeSearch: string;
     webcamCountOne: string;
     webcamCount: string;
