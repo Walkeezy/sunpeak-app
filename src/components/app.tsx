@@ -61,6 +61,7 @@ export const App: FC<Props> = ({ sources, center, layers, minAltitude, initialCa
 
   const dismissStatus = useCallback(() => setStatus(null), []);
   const showLocationError = useCallback(() => setStatus({ kind: 'error', message: t.locationFailed }), [t.locationFailed]);
+  const showNotice = useCallback((message: string) => setStatus({ kind: 'success', message }), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const receiveInitialData = useCallback(
@@ -199,6 +200,7 @@ export const App: FC<Props> = ({ sources, center, layers, minAltitude, initialCa
         isSearchOpen={isSearchOpen}
         onSearchClose={closeSearch}
         onLocationError={showLocationError}
+        onNotice={showNotice}
       />
     </Shell>
   );

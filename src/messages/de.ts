@@ -53,6 +53,8 @@ export const de: Messages = {
     altitudeAllLabel: 'Alle Höhen',
     altitudeStep: '{altitude}+',
     altitudeFrom: 'Ab {altitude} m ü. M.',
+    altitudeFilterLifted: 'Höhenfilter aufgehoben für {name}',
+    webcamsLayerShown: 'Webcams eingeblendet für {name}',
     fogSun: 'Sonne ab ca. {altitude} m',
     fogInversion: 'Wärmer ab ca. {altitude} m',
     fogAction: 'Nur Orte ab {altitude} m zeigen',

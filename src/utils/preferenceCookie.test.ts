@@ -80,7 +80,7 @@ describe('preferenceCookie', () => {
     saveMinAltitudeToCookie(1500);
     saveMinAltitudeToCookie(1234);
 
-    expect(writes).toEqual(['minAltitude=1500; Path=/; Max-Age=31536000; SameSite=Lax']);
+    expect(writes).toEqual(['minAltitude=1500; Path=/; Max-Age=43200; SameSite=Lax']);
     expect(parseMinAltitude('1500')).toBe(1500);
     expect(parseMinAltitude('1234')).toBe(0);
     expect(parseMinAltitude(undefined)).toBe(0);
