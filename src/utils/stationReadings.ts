@@ -39,6 +39,12 @@ export const stationReadings = ({ temperature, gust, direction, sunshine }: Stat
   return readings;
 };
 
+// The readings on one line that only breaks between two of them, hence the no-break spaces
+export const stationReadingsLine = (station: Station, t: Texts, locale: Locale): string =>
+  stationReadings(station, t, locale)
+    .map((reading) => reading.replaceAll(' ', '\u00a0'))
+    .join('\u00a0· ');
+
 // "Arosa, 1’878 m ü. M. (987 m tiefer), 6 km · 10:10": where and when the readings come from
 export const stationSource = (
   { name, altitude, measuredAt }: Station,

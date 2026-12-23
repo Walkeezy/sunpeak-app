@@ -18,19 +18,22 @@ import { localizedAlternates, localizedOpenGraph } from '@/i18n/metadata';
 import { requireLocale } from '@/i18n/server';
 import type { Messages } from '@/messages/types';
 import { settle } from '@/services/sourceResult';
+import { mergeStations } from '@/services/stationData';
+import { getSunshineData } from '@/services/sunshineData';
 import { getTemperatureData } from '@/services/temperatureData';
 import { getWebcamData, type Webcam } from '@/services/webcamData';
+import { getWindData } from '@/services/windData';
 import { convertToLargeRoundshotUrl } from '@/utils/convertToLargeRoundshotUrl';
 import { formatAltitude } from '@/utils/formatAltitude';
 import { formatDistance } from '@/utils/formatDistance';
 import { generateRefreshQuery, withRefreshQuery } from '@/utils/generateRefreshQuery';
-import { nearestMeasurement } from '@/utils/nearestMeasurement';
-import { nearestStationText } from '@/utils/nearestStationText';
+import { nearestStation } from '@/utils/nearestStation';
 import { mapPath, mapWithWebcamPath, placePagePath, webcamPagePath, webcamsPath } from '@/utils/paths';
 import { findPlace, groupByPlace, nearestWebcams, placeSlugOf } from '@/utils/places';
+import { stationReadingsLine, stationSource } from '@/utils/stationReadings';
 import { serializeJsonLd, webcamJsonLd } from '@/utils/webcamJsonLd';
 
-// Static and regenerated in the background. This is the ceiling: the ten-minute temperature fetch sets the actual
+// Static and regenerated in the background. This is the ceiling: the ten-minute measurement fetches set the actual
 // pace, and every regeneration also rotates the image cache-buster
 export const revalidate = 900;
 
@@ -95,9 +98,14 @@ export default async function WebcamPage({ params }: PageProps<'/[locale]/webcam
   const [locale, slug] = await localeAndSlug(params);
   const messages = getMessages(locale);
   const { nav, app, meta, webcams: index, webcam: t } = messages;
-  const [{ webcam, webcams }, temperatures] = await Promise.all([findWebcam(slug), settle(getTemperatureData(), [])]);
+  const [{ webcam, webcams }, temperatures, winds, sunshine] = await Promise.all([
+    findWebcam(slug),
+    settle(getTemperatureData(), []),
+    settle(getWindData(), []),
+    settle(getSunshineData(), []),
+  ]);
   const refreshQuery = generateRefreshQuery();
-  const nearest = nearestMeasurement(temperatures.data, webcam.latitude, webcam.longitude);
+  const nearest = nearestStation(temperatures.data, mergeStations(temperatures.data, winds.data, sunshine.data), webcam);
   const place = findPlace(groupByPlace(webcams).places, placeSlugOf(webcam));
   const nearby = nearestWebcams(webcam, webcams, NEARBY_WEBCAMS);
   const title = webcamTitle(messages, webcam);
@@ -159,8 +167,17 @@ export default async function WebcamPage({ params }: PageProps<'/[locale]/webcam
             panorama={webcam.panorama}
           />
           <figcaption className="text-firn/70 mt-3 text-sm">
+            {nearest && (
+              <>
+                <span data-test-id="webcam-readings" className="text-firn signage mb-1 block text-lg leading-snug">
+                  {stationReadingsLine(nearest.station, messages, locale)}
+                </span>
+                {fill(t.nearestStation, {
+                  station: stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale),
+                })}{' '}
+              </>
+            )}
             {t.liveCaption}
-            {nearest && <> {fill(t.nearestStation, { station: nearestStationText(t, nearest) })}</>}
           </figcaption>
         </figure>
 

@@ -6,7 +6,8 @@ import type { Webcam } from '@/services/webcamData';
 import { convertToLargeRoundshotUrl } from '@/utils/convertToLargeRoundshotUrl';
 import { withRefreshQuery } from '@/utils/generateRefreshQuery';
 import { joinClasses } from '@/utils/joinClasses';
-import { Caption, type NearestStation } from './caption';
+import type { NearestStation } from '@/utils/nearestStation';
+import { Caption } from './caption';
 import { CloseIcon } from './icons/close';
 import { LoadingIcon } from './icons/loading';
 

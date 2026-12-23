@@ -24,7 +24,7 @@ import type { Webcam, WebcamData } from '@/services/webcamData';
 import type { WindData } from '@/services/windData';
 import { passesAltitudeFilter } from '@/utils/altitudeFilter';
 import { fogBoundary } from '@/utils/fogBoundary';
-import { nearestMeasurement } from '@/utils/nearestMeasurement';
+import { nearestStation } from '@/utils/nearestStation';
 import type { MapCenter } from '@/utils/parseMapCenter';
 import { CAM_SEARCH_PARAM, mapPath, mapWithWebcamPath } from '@/utils/paths';
 import { groupByPlace, type Place } from '@/utils/places';
@@ -246,13 +246,11 @@ const WebcamMapComponent: FC<Props> = ({
     [temperatureData, windData, sunshineData],
   );
   const activeStation = activeStationId ? stations.get(activeStationId) : undefined;
-  // Everything measured by the temperature station nearest to the open webcam, for its caption
-  const activeCamNearest = useMemo(() => {
-    const nearest = activeCam && nearestMeasurement(temperatureData, activeCam.latitude, activeCam.longitude);
-    const station = nearest && stations.get(nearest.measurement.id);
-
-    return station && { station, distanceKm: nearest.distanceKm };
-  }, [activeCam, temperatureData, stations]);
+  // The station nearest to the open webcam, for its caption
+  const activeCamNearest = useMemo(
+    () => activeCam && nearestStation(temperatureData, stations, activeCam),
+    [activeCam, temperatureData, stations],
+  );
   const boundary = useMemo(() => fogBoundary([...stations.values()]), [stations]);
   const closeStation = useCallback(() => setActiveStationId(undefined), []);
   // Leaflet closes the popup itself on a map click; keep the state in step
