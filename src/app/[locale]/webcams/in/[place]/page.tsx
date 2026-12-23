@@ -7,6 +7,7 @@ import { iconButtonClasses } from '@/components/icon-button';
 import { BackIcon } from '@/components/icons/back';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/logo';
+import { StationFacts } from '@/components/station-facts';
 import { WebcamCard, webcamGridClasses } from '@/components/webcam-card';
 import { SITE_URL } from '@/config';
 import type { Locale } from '@/i18n/config';
@@ -16,16 +17,19 @@ import { localizedAlternates, localizedOpenGraph } from '@/i18n/metadata';
 import { requireLocale } from '@/i18n/server';
 import type { Messages } from '@/messages/types';
 import { settle } from '@/services/sourceResult';
-import { getTemperatureData, type Temperature } from '@/services/temperatureData';
+import { mergeStations } from '@/services/stationData';
+import { getSunshineData } from '@/services/sunshineData';
+import { getTemperatureData } from '@/services/temperatureData';
 import { getWebcamData } from '@/services/webcamData';
+import { getWindData } from '@/services/windData';
 import { formatAltitude } from '@/utils/formatAltitude';
 import { formatDistance } from '@/utils/formatDistance';
 import { formatWebcamCount } from '@/utils/formatWebcamCount';
 import { generateRefreshQuery, withRefreshQuery } from '@/utils/generateRefreshQuery';
-import { type NearestMeasurement, nearestMeasurement } from '@/utils/nearestMeasurement';
-import { nearestStationText } from '@/utils/nearestStationText';
+import { nearestStation } from '@/utils/nearestStation';
 import { mapPath, mapWithWebcamPath, placePagePath, webcamPagePath, webcamsPath } from '@/utils/paths';
 import { altitudeRange, centralWebcam, findPlace, groupByPlace, nearbyPlaces, type Place } from '@/utils/places';
+import { stationFacts, stationSource } from '@/utils/stationReadings';
 import { placeJsonLd, serializeJsonLd } from '@/utils/webcamJsonLd';
 import { webcamSubtitle } from '@/utils/webcamSubtitle';
 
@@ -68,13 +72,8 @@ const placeDescription = ({ meta }: Messages, { name, webcams }: Place) =>
     : fill(meta.placeDescription, { place: name, count: webcams.length });
 
 // "3 live webcams show what the weather in Lenzerheide is like right now. They sit between 1,484 and 2,865 m
-// above sea level. Nearest weather station: Arosa, 7 km away: 4.2 °C at 10:10."
-const introText = (
-  { place: t, webcam }: Messages,
-  place: Place,
-  locale: Locale,
-  nearest: NearestMeasurement<Temperature> | undefined,
-): string => {
+// above sea level."
+const introText = ({ place: t }: Messages, place: Place, locale: Locale): string => {
   const count = place.webcams.length;
   const range = altitudeRange(place.webcams);
   const sentences = [count === 1 ? fill(t.introOne, { place: place.name }) : fill(t.intro, { place: place.name, count })];
@@ -85,10 +84,6 @@ const introText = (
     sentences.push(
       fill(t.altitudeRange, { min: formatAltitude(range.min, locale), max: formatAltitude(range.max, locale) }),
     );
-  }
-
-  if (nearest) {
-    sentences.push(fill(webcam.nearestStation, { station: nearestStationText(webcam, nearest) }));
   }
 
   return sentences.join(' ');
@@ -126,11 +121,16 @@ export default async function PlacePage({ params }: PageProps<'/[locale]/webcams
   const [locale, slug] = await localeAndSlug(params);
   const messages = getMessages(locale);
   const { nav, app, webcams: index, webcam: w, place: t } = messages;
-  const [{ place, places }, temperatures] = await Promise.all([loadPlace(slug), settle(getTemperatureData(), [])]);
+  const [{ place, places }, temperatures, winds, sunshine] = await Promise.all([
+    loadPlace(slug),
+    settle(getTemperatureData(), []),
+    settle(getWindData(), []),
+    settle(getSunshineData(), []),
+  ]);
   const refreshQuery = generateRefreshQuery();
   const compare = collator(locale);
   const webcams = place.webcams.toSorted((a, b) => compare.compare(a.name, b.name));
-  const nearest = nearestMeasurement(temperatures.data, place.latitude, place.longitude);
+  const nearest = nearestStation(temperatures.data, mergeStations(temperatures.data, winds.data, sunshine.data), place);
   const nearby = nearbyPlaces(place, places, NEARBY_PLACES);
   const title = placeTitle(messages, place);
   const jsonLd = placeJsonLd({
@@ -164,7 +164,7 @@ export default async function PlacePage({ params }: PageProps<'/[locale]/webcams
         />
         <h1 className="signage text-4xl leading-none">{fill(t.heading, { place: place.name })}</h1>
         <p className="text-firn/70 mt-4 max-w-[65ch] text-[17px] leading-relaxed">
-          {introText(messages, place, locale, nearest)}{' '}
+          {introText(messages, place, locale)}{' '}
           {rich(t.cta, {
             map: (
               <Link href={mapPath(locale)} className={textLinkClasses}>
@@ -173,6 +173,17 @@ export default async function PlacePage({ params }: PageProps<'/[locale]/webcams
             ),
           })}
         </p>
+
+        {nearest && (
+          <div data-test-id="place-readings" className="mt-6">
+            <StationFacts facts={stationFacts(nearest.station, messages, locale)} />
+            <p className="text-firn/70 mt-2.5 text-sm">
+              {fill(w.nearestStation, {
+                station: stationSource(nearest.station, nearest.distanceKm, undefined, messages, locale),
+              })}
+            </p>
+          </div>
+        )}
 
         <ul className={`mt-8 ${webcamGridClasses}`}>
           {webcams.map((webcam) => (
