@@ -48,6 +48,9 @@ export type Messages = {
     altitudeAllLabel: string;
     altitudeStep: string;
     altitudeFrom: string;
+    // Toasts when a search result or a shared link changes what the map hides
+    altitudeFilterLifted: string;
+    webcamsLayerShown: string;
     fogSun: string;
     fogInversion: string;
     fogAction: string;

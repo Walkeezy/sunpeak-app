@@ -14,13 +14,15 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
 } from '@/config';
-import { useLocale } from '@/i18n/messages-provider';
+import { fill } from '@/i18n/format';
+import { useLocale, useMessages } from '@/i18n/messages-provider';
 import type { LayerName, LayerVisibility } from '@/layers';
 import { mergeStations } from '@/services/stationData';
 import type { SunshineData } from '@/services/sunshineData';
 import type { TemperatureData } from '@/services/temperatureData';
 import type { Webcam, WebcamData } from '@/services/webcamData';
 import type { WindData } from '@/services/windData';
+import { passesAltitudeFilter } from '@/utils/altitudeFilter';
 import { fogBoundary } from '@/utils/fogBoundary';
 import { nearestMeasurement } from '@/utils/nearestMeasurement';
 import type { MapCenter } from '@/utils/parseMapCenter';
@@ -55,6 +57,8 @@ type Props = {
   isSearchOpen: boolean;
   onSearchClose: () => void;
   onLocationError: () => void;
+  // A short confirmation, shown as a toast over the map
+  onNotice: (message: string) => void;
 };
 
 // Marks history entries this component pushed, so closing can go back instead of piling up entries
@@ -85,8 +89,10 @@ const WebcamMapComponent: FC<Props> = ({
   isSearchOpen,
   onSearchClose,
   onLocationError,
+  onNotice,
 }) => {
   const locale = useLocale();
+  const { app } = useMessages();
   // The Leaflet map, for flying to a search result; null until the container has mounted
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [activeCam, setActiveCam] = useState<Webcam | undefined>(undefined);
@@ -96,6 +102,8 @@ const WebcamMapComponent: FC<Props> = ({
   const [activeStationId, setActiveStationId] = useState<string | undefined>(undefined);
   const [visibility, setVisibility] = useState(layers);
   const [minAltitude, setMinAltitude] = useState(initialMinAltitude);
+  // Waits here while a webcam is open, since its overlay covers the toast
+  const [notice, setNotice] = useState<string | undefined>(undefined);
 
   const toggleLayer = (layer: LayerName) => {
     const isOn = !visibility[layer];
@@ -103,16 +111,44 @@ const WebcamMapComponent: FC<Props> = ({
     setVisibility((prev) => ({ ...prev, [layer]: isOn }));
   };
 
-  const changeMinAltitude = (altitude: number) => {
+  const changeMinAltitude = useCallback((altitude: number) => {
     saveMinAltitudeToCookie(altitude);
     setMinAltitude(altitude);
-  };
+  }, []);
 
-  // Without a filter everything shows; with one, places of unknown altitude are left out too
   const isHighEnough = useCallback(
-    (altitude: number | undefined) => minAltitude === 0 || (altitude !== undefined && altitude >= minAltitude),
+    (altitude: number | undefined) => passesAltitudeFilter(altitude, minAltitude),
     [minAltitude],
   );
+
+  // Whatever was searched for or opened from a link must be on the map: lifts the altitude filter and turns the
+  // webcam layer on where they would hide it, and says so
+  const reveal = useCallback(
+    (webcams: Webcam[], name: string) => {
+      const isFilteredOut = webcams.some(({ altitude }) => !isHighEnough(altitude));
+
+      if (isFilteredOut) {
+        changeMinAltitude(0);
+      }
+
+      if (!visibility.Webcams) {
+        saveLayerToCookie('Webcams', true);
+        setVisibility((prev) => ({ ...prev, Webcams: true }));
+      }
+
+      if (isFilteredOut || !visibility.Webcams) {
+        setNotice(fill(isFilteredOut ? app.altitudeFilterLifted : app.webcamsLayerShown, { name }));
+      }
+    },
+    [app, visibility.Webcams, isHighEnough, changeMinAltitude],
+  );
+
+  useEffect(() => {
+    if (notice && !activeCam) {
+      onNotice(notice);
+      setNotice(undefined);
+    }
+  }, [notice, activeCam, onNotice]);
 
   // The open webcam is mirrored in the URL (/?cam=…) so the view can be shared and the back button closes it.
   // Native pushState keeps this on the client; a router navigation would re-render the page on the server
@@ -151,8 +187,9 @@ const WebcamMapComponent: FC<Props> = ({
     if (webcam) {
       map.setView([webcam.latitude, webcam.longitude], MAX_ZOOM, { animate: false });
       setActiveCam(webcam);
+      reveal([webcam], webcam.name);
     }
-  }, [map, initialCamSlug, webcamData]);
+  }, [map, initialCamSlug, webcamData, reveal]);
 
   // Browser back and forward move between the plain map and an open webcam
   useEffect(() => {
@@ -171,8 +208,9 @@ const WebcamMapComponent: FC<Props> = ({
     (webcam: Webcam) => {
       map?.setView([webcam.latitude, webcam.longitude], MAX_ZOOM);
       openCam(webcam);
+      reveal([webcam], webcam.name);
     },
-    [map, openCam],
+    [map, openCam, reveal],
   );
 
   const showPlace = useCallback(
@@ -187,8 +225,10 @@ const WebcamMapComponent: FC<Props> = ({
         const bounds = latLngBounds(place.webcams.map(({ latitude, longitude }): LatLngTuple => [latitude, longitude]));
         map.fitBounds(bounds, { padding: PLACE_PADDING, maxZoom: MAX_ZOOM });
       }
+
+      reveal(place.webcams, place.name);
     },
-    [map],
+    [map, reveal],
   );
 
   const places = useMemo(() => groupByPlace(webcamData).places, [webcamData]);

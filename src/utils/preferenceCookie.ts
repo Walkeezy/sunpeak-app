@@ -4,6 +4,8 @@ import { DEFAULT_LAYER_VISIBILITY, isLayerName, LAYERS, type LayerVisibility } f
 import { parseMapCenter } from '@/utils/parseMapCenter';
 
 const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
+// The altitude filter suits one day's fog or tour, so it doesn't outlast the day
+const TWELVE_HOURS_IN_SECONDS = 12 * 60 * 60;
 
 // Prefixed names: the previous cookies were httpOnly, which document.cookie can't overwrite
 export const MAP_CENTER_LAT_COOKIE = 'mapCenterLat';
@@ -14,10 +16,10 @@ const layerCookieName = (layer: string) => `layer${layer}`;
 
 // Written on the client so map interactions don't trigger a Server Action and a server re-render;
 // the cookies are only read during the initial server render in page.tsx
-const setPreferenceCookie = (name: string, value: string) => {
+const setPreferenceCookie = (name: string, value: string, maxAge = ONE_YEAR_IN_SECONDS) => {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   // biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is missing on older iOS Safari
-  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${ONE_YEAR_IN_SECONDS}; SameSite=Lax${secure}`;
+  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
 };
 
 export const saveCenterToCookie = (centerLat: string, centerLon: string, zoom: string) => {
@@ -71,5 +73,5 @@ export const saveMinAltitudeToCookie = (altitude: number) => {
     return;
   }
 
-  setPreferenceCookie(MIN_ALTITUDE_COOKIE, String(altitude));
+  setPreferenceCookie(MIN_ALTITUDE_COOKIE, String(altitude), TWELVE_HOURS_IN_SECONDS);
 };
