@@ -33,7 +33,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#334155',
+  // The header's colour, so the browser's own bar continues it
+  themeColor: '#15202b',
   viewportFit: 'cover',
 };
 
@@ -47,8 +48,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const locale = hasLocale(value) ? value : DEFAULT_LOCALE;
 
   return (
-    <html lang={locale} className={`${archivo.variable} bg-schiefer font-sans antialiased`}>
-      <body className="bg-schiefer text-firn">
+    <html lang={locale} className={`${archivo.variable} bg-tinte font-sans antialiased`}>
+      <body className="bg-tinte text-firn">
         <MessagesProvider locale={locale} messages={clientMessages(getMessages(locale))}>
           {children}
         </MessagesProvider>

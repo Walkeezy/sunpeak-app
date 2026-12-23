@@ -68,8 +68,6 @@ export const de: Messages = {
     webcamCountOne: '1 Webcam',
     webcamCount: '{count} Webcams',
     captionTemperature: '{value} °C',
-    captionGusts: 'Böen {gusts}',
-    captionSunshine: 'Sonne {sunshine}',
     captionSunValue: '{minutes} von 10',
     captionSunLabel: 'Minuten Sonne',
     captionGustsFrom: 'Böen aus {direction}',
