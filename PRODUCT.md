@@ -42,7 +42,7 @@ Capabilities:
 - Webcam overlay with the full image, altitude, the readings of the nearest weather station (temperature, gusts, sunshine, measurement time), share link and a link to the webcam's own website.
 - Weather station details: temperature, gusts with direction, sunshine minutes out of the last ten, measurement time.
 - Minimum altitude filter, plus an estimated fog boundary or inversion hint that offers to filter to places above it.
-- Search for webcams and towns, and a "show my location" control.
+- Search for webcams and towns that offers the last five viewed ones while it is empty (kept in the browser only), and a "show my location" control.
 - Indexable pages per webcam and per town with hreflang, Open Graph and schema.org data, all listed in the sitemap.
 - German (default, Swiss Standard German) and English.
 

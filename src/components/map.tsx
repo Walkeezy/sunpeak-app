@@ -29,6 +29,7 @@ import type { MapCenter } from '@/utils/parseMapCenter';
 import { CAM_SEARCH_PARAM, mapPath, mapWithWebcamPath } from '@/utils/paths';
 import { groupByPlace, type Place } from '@/utils/places';
 import { saveLayerToCookie, saveMinAltitudeToCookie } from '@/utils/preferenceCookie';
+import { saveRecentlyViewed } from '@/utils/recentlyViewed';
 import { AltitudeFilter } from './altitude-filter';
 import { Cam } from './cam';
 import { CamOverlay } from './cam-overlay';
@@ -155,6 +156,7 @@ const WebcamMapComponent: FC<Props> = ({
   const openCam = useCallback(
     (webcam: Webcam) => {
       setActiveCam(webcam);
+      saveRecentlyViewed({ kind: 'webcam', slug: webcam.slug });
       window.history.pushState({ [CAM_HISTORY_KEY]: true }, '', mapWithWebcamPath(locale, webcam.slug));
     },
     [locale],
@@ -187,6 +189,7 @@ const WebcamMapComponent: FC<Props> = ({
     if (webcam) {
       map.setView([webcam.latitude, webcam.longitude], MAX_ZOOM, { animate: false });
       setActiveCam(webcam);
+      saveRecentlyViewed({ kind: 'webcam', slug: webcam.slug });
       reveal([webcam], webcam.name);
     }
   }, [map, initialCamSlug, webcamData, reveal]);
@@ -226,6 +229,7 @@ const WebcamMapComponent: FC<Props> = ({
         map.fitBounds(bounds, { padding: PLACE_PADDING, maxZoom: MAX_ZOOM });
       }
 
+      saveRecentlyViewed({ kind: 'place', slug: place.slug });
       reveal(place.webcams, place.name);
     },
     [map, reveal],
