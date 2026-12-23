@@ -45,7 +45,7 @@ export const WebcamImage: FC<HeroProps> = ({ src, largeSrc, alt, panorama }) => 
   return (
     <div
       className={joinClasses([
-        'bg-schiefer relative overflow-hidden rounded-lg shadow-2xl',
+        'bg-schiefer relative overflow-hidden rounded-[22px] shadow-2xl',
         panorama ? 'h-[50vh] overflow-x-auto lg:h-[70vh]' : 'min-h-[12rem]',
       ])}
     >
@@ -88,7 +88,7 @@ export const WebcamThumbnail: FC<ThumbnailProps> = ({ src, alt }) => {
   const { ref, failed, onError } = useImageStatus();
 
   return (
-    <div className="bg-schiefer aspect-[4/3] w-full overflow-hidden rounded-lg">
+    <div className="bg-schiefer aspect-[4/3] w-full overflow-hidden rounded-[14px]">
       {failed ? (
         <div role="img" aria-label={alt} className="h-full w-full bg-center bg-no-repeat" style={fallbackStyle} />
       ) : (

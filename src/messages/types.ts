@@ -69,8 +69,6 @@ export type Messages = {
     webcamCount: string;
     // The caption under an open webcam
     captionTemperature: string;
-    captionGusts: string;
-    captionSunshine: string;
     // The readings as figures with a label each, in the open webcam
     captionSunValue: string;
     captionSunLabel: string;

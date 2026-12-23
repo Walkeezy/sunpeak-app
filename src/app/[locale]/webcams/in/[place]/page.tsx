@@ -191,7 +191,7 @@ export default async function PlacePage({ params }: PageProps<'/[locale]/webcams
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={mapWithWebcamPath(locale, centralWebcam(place).slug)}
-            className="bg-sonne text-tinte signage hover:bg-firn flex h-11 items-center rounded-lg px-5 text-base transition-colors"
+            className="bg-firn text-tinte signage flex h-12 items-center rounded-[14px] px-5 text-base transition-colors hover:bg-white"
           >
             {fill(t.openOnMap, { place: place.name })}
           </Link>

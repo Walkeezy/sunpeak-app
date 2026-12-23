@@ -20,7 +20,7 @@ export default async function NotFound() {
   const { nav, notFound } = getMessages(locale);
 
   return (
-    <div className="on-light bg-firn text-tinte flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col">
       <Header>
         <Link href={mapPath(locale)} title={nav.backToMap} className={iconButtonClasses}>
           <BackIcon />
@@ -29,24 +29,27 @@ export default async function NotFound() {
         <LanguageSwitcher className="ms-auto" />
       </Header>
 
-      <main className="mx-auto w-full max-w-[65ch] px-6 pt-10 pb-16 text-[17px] leading-relaxed">
-        <h1 className="signage text-4xl leading-none">{notFound.heading}</h1>
-        <p className="mt-5">{notFound.text}</p>
-        <p className="mt-5">
-          {rich(notFound.links, {
-            map: (
-              <Link href={mapPath(locale)} className={textLinkClasses}>
-                {notFound.mapLink}
-              </Link>
-            ),
-            webcams: (
-              <Link href={webcamsPath(locale)} className={textLinkClasses}>
-                {notFound.webcamsLink}
-              </Link>
-            ),
-          })}
-        </p>
-      </main>
+      {/* The light sheet starts under the header, so the header is as dark here as on every other page */}
+      <div className="on-light bg-firn text-tinte grow">
+        <main className="mx-auto w-full max-w-[65ch] px-6 pt-10 pb-16 text-[17px] leading-relaxed">
+          <h1 className="signage text-4xl leading-none">{notFound.heading}</h1>
+          <p className="mt-5">{notFound.text}</p>
+          <p className="mt-5">
+            {rich(notFound.links, {
+              map: (
+                <Link href={mapPath(locale)} className={textLinkClasses}>
+                  {notFound.mapLink}
+                </Link>
+              ),
+              webcams: (
+                <Link href={webcamsPath(locale)} className={textLinkClasses}>
+                  {notFound.webcamsLink}
+                </Link>
+              ),
+            })}
+          </p>
+        </main>
+      </div>
     </div>
   );
 }

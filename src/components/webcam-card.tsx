@@ -16,7 +16,7 @@ type Props = {
 
 // Thumbnail and name linking to a webcam's page, shared by every list of webcams
 export const WebcamCard: FC<Props> = ({ href, src, alt, name, detail }) => (
-  <Link href={href} className="group block rounded-lg">
+  <Link href={href} className="group block rounded-[14px]">
     <WebcamThumbnail src={src} alt={alt} />
     <span className="signage group-hover:text-sonne mt-2 block truncate text-base leading-tight transition-colors">
       {name}

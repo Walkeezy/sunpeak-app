@@ -54,7 +54,7 @@ export default async function InfoPage({ params }: PageProps<'/[locale]/info'>) 
   ];
 
   return (
-    <div className="on-light bg-firn text-tinte flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col">
       <Header>
         <Link href={mapPath(locale)} title={nav.backToMap} className={iconButtonClasses}>
           <BackIcon />
@@ -63,25 +63,28 @@ export default async function InfoPage({ params }: PageProps<'/[locale]/info'>) 
         <LanguageSwitcher className="ms-auto" />
       </Header>
 
-      <main data-test-id="info-page" className="mx-auto w-full max-w-[65ch] px-6 pt-10 pb-16 text-[17px] leading-relaxed">
-        <h1 className="signage text-4xl leading-none">{info.heading}</h1>
-        <p className="mt-5">{info.intro}</p>
+      {/* The light sheet starts under the header, so the header is as dark here as on every other page */}
+      <div className="on-light bg-firn text-tinte grow">
+        <main data-test-id="info-page" className="mx-auto w-full max-w-[65ch] px-6 pt-10 pb-16 text-[17px] leading-relaxed">
+          <h1 className="signage text-4xl leading-none">{info.heading}</h1>
+          <p className="mt-5">{info.intro}</p>
 
-        <dl className="divide-tinte/10 border-tinte/10 mt-10 divide-y border-y">
-          {facts.map(({ term, detail }) => (
-            <div key={term} className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="signage text-lg leading-snug">{term}</dt>
-              <dd>{detail}</dd>
-            </div>
-          ))}
-        </dl>
+          <dl className="divide-tinte/10 border-tinte/10 mt-10 divide-y border-y">
+            {facts.map(({ term, detail }) => (
+              <div key={term} className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                <dt className="signage text-lg leading-snug">{term}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))}
+          </dl>
 
-        <p className="mt-10">
-          {rich(info.feedback, {
-            mail: <ExternalLink href="mailto:mail@kevinwalker.ch">mail@kevinwalker.ch</ExternalLink>,
-          })}
-        </p>
-      </main>
+          <p className="mt-10">
+            {rich(info.feedback, {
+              mail: <ExternalLink href="mailto:mail@kevinwalker.ch">mail@kevinwalker.ch</ExternalLink>,
+            })}
+          </p>
+        </main>
+      </div>
     </div>
   );
 }

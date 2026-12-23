@@ -8,6 +8,7 @@ import { BackIcon } from '@/components/icons/back';
 import { LinkIcon } from '@/components/icons/link';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/logo';
+import { StationFacts } from '@/components/station-facts';
 import { WebcamCard, webcamGridClasses } from '@/components/webcam-card';
 import { WebcamImage } from '@/components/webcam-image';
 import { SITE_URL } from '@/config';
@@ -30,7 +31,7 @@ import { generateRefreshQuery, withRefreshQuery } from '@/utils/generateRefreshQ
 import { nearestStation } from '@/utils/nearestStation';
 import { mapPath, mapWithWebcamPath, placePagePath, webcamPagePath, webcamsPath } from '@/utils/paths';
 import { findPlace, groupByPlace, nearestWebcams, placeSlugOf } from '@/utils/places';
-import { stationReadingsLine, stationSource } from '@/utils/stationReadings';
+import { stationFacts, stationSource } from '@/utils/stationReadings';
 import { serializeJsonLd, webcamJsonLd } from '@/utils/webcamJsonLd';
 
 // Static and regenerated in the background. This is the ceiling: the ten-minute measurement fetches set the actual
@@ -166,11 +167,11 @@ export default async function WebcamPage({ params }: PageProps<'/[locale]/webcam
             alt={title}
             panorama={webcam.panorama}
           />
-          <figcaption className="text-firn/70 mt-3 text-sm">
+          <figcaption className="text-firn/70 mt-4 text-sm">
             {nearest && (
               <>
-                <span data-test-id="webcam-readings" className="text-firn signage mb-1 block text-lg leading-snug">
-                  {stationReadingsLine(nearest.station, messages, locale)}
+                <span data-test-id="webcam-readings" className="text-firn mb-2.5 block">
+                  <StationFacts facts={stationFacts(nearest.station, messages, locale)} />
                 </span>
                 {fill(t.nearestStation, {
                   station: stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale),
@@ -184,7 +185,7 @@ export default async function WebcamPage({ params }: PageProps<'/[locale]/webcam
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={mapWithWebcamPath(locale, slug)}
-            className="bg-sonne text-tinte signage hover:bg-firn flex h-11 items-center rounded-lg px-5 text-base transition-colors"
+            className="bg-firn text-tinte signage flex h-12 items-center rounded-[14px] px-5 text-base transition-colors hover:bg-white"
           >
             {t.openOnMap}
           </Link>
@@ -192,7 +193,7 @@ export default async function WebcamPage({ params }: PageProps<'/[locale]/webcam
             href={webcam.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-firn/30 signage hover:border-firn flex h-11 items-center gap-2 rounded-lg border px-5 text-base transition-colors"
+            className="border-firn/30 signage hover:border-firn flex h-12 items-center gap-2 rounded-[14px] border px-5 text-base transition-colors"
           >
             {t.website}
             <LinkIcon />

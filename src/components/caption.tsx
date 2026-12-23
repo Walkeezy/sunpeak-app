@@ -6,7 +6,6 @@ import { SITE_URL } from '@/config';
 import { fill } from '@/i18n/format';
 import { useLocale, useMessages } from '@/i18n/messages-provider';
 import type { Webcam } from '@/services/webcamData';
-import { joinClasses } from '@/utils/joinClasses';
 import type { NearestStation } from '@/utils/nearestStation';
 import { webcamPagePath } from '@/utils/paths';
 import { stationFacts, stationSource } from '@/utils/stationReadings';
@@ -14,6 +13,7 @@ import { webcamSubtitle } from '@/utils/webcamSubtitle';
 import { CheckIcon } from './icons/check';
 import { LinkIcon } from './icons/link';
 import { ShareIcon } from './icons/share';
+import { StationFacts } from './station-facts';
 
 type Props = {
   webcam: Webcam;
@@ -77,22 +77,7 @@ export const Caption: FC<Props> = ({ webcam, nearest }) => {
         </div>
         {nearest && (
           <div data-test-id="caption-station" className="flex flex-col gap-2.5">
-            <dl className="flex flex-wrap gap-x-6 gap-y-3">
-              {stationFacts(nearest.station, messages, locale).map(({ label, value, isSunny }) => (
-                <div key={label} className="flex flex-col-reverse gap-1.5">
-                  <dt className="text-firn/70 text-xs leading-tight">{label}</dt>
-                  <dd
-                    className={joinClasses([
-                      'signage flex items-center gap-1.5 text-[22px] leading-none whitespace-nowrap',
-                      isSunny && 'text-sonne',
-                    ])}
-                  >
-                    {isSunny && <span aria-hidden="true" className="bg-sonne size-2 shrink-0 rounded-full" />}
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <StationFacts facts={stationFacts(nearest.station, messages, locale)} />
             <p className="text-firn/70 text-[13px] leading-snug text-balance">
               {stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale)}
             </p>
