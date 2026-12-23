@@ -40,16 +40,20 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
   const hasQuery = query.trim() !== '';
   const results = hasQuery ? searchWebcams(query, webcams, places) : resolveRecentlyViewed(recentEntries, webcams, places);
 
-  // Focus returns to the search button when the panel closes
-  useEffect(() => {
-    const previouslyFocused = document.activeElement;
+  // Read while rendering: once the panel is mounted, the field has already taken the focus
+  const [previouslyFocused] = useState(() => document.activeElement);
 
-    return () => {
-      if (previouslyFocused instanceof HTMLElement) {
+  // Focus returns to where it was, usually the search button, when it is lost with the closing panel
+  useEffect(
+    () => () => {
+      const isLost = document.activeElement === null || document.activeElement === document.body;
+
+      if (isLost && previouslyFocused instanceof HTMLElement) {
         previouslyFocused.focus();
       }
-    };
-  }, []);
+    },
+    [previouslyFocused],
+  );
 
   useEffect(() => {
     const closeOnOutsidePointer = (event: PointerEvent) => {

@@ -144,9 +144,6 @@ export type Messages = {
     descriptionWithCity: string;
     liveCaption: string;
     nearestStation: string;
-    station: string;
-    stationWithTime: string;
-    stationFallback: string;
     distanceUnderOneKm: string;
     distanceKm: string;
     openOnMap: string;
