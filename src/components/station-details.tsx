@@ -37,7 +37,7 @@ export const StationDetails: FC<Props> = ({ station, onClose }) => {
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="hover:bg-tinte/10 -mt-2 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-md"
+          className="hover:bg-tinte/10 -mt-3 -mr-3 flex size-11 shrink-0 items-center justify-center rounded-md sm:pointer-fine:-mt-2 sm:pointer-fine:-mr-2 sm:pointer-fine:size-9"
         >
           <CloseIcon size={14} />
         </button>

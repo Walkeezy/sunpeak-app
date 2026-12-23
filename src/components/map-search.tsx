@@ -142,13 +142,13 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
           // The panel only exists while the search is open, so the field takes the focus the button had
           // biome-ignore lint/a11y/noAutofocus: the search opens on an explicit tap or "/", focus belongs in the field
           autoFocus
-          className="signage placeholder:text-tinte/50 h-9 min-w-0 grow bg-transparent px-2 text-base outline-none placeholder:font-normal placeholder:font-stretch-normal"
+          className="signage placeholder:text-tinte/50 h-11 min-w-0 grow bg-transparent px-2 text-base outline-none placeholder:font-normal placeholder:font-stretch-normal sm:pointer-fine:h-9"
         />
         <button
           type="button"
           onClick={onClose}
           aria-label={app.closeSearch}
-          className="hover:bg-tinte/10 flex size-9 shrink-0 items-center justify-center rounded-md"
+          className="hover:bg-tinte/10 flex size-11 shrink-0 items-center justify-center rounded-md sm:pointer-fine:size-9"
         >
           <CloseIcon size={16} />
         </button>
@@ -161,7 +161,7 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
             type="button"
             onClick={clearRecent}
             aria-label={`${app.recentlyViewed}: ${app.clearRecentlyViewed}`}
-            className="hover:bg-tinte/10 flex h-9 items-center rounded-md px-3"
+            className="hover:bg-tinte/10 flex h-11 items-center rounded-md px-3 sm:pointer-fine:h-9"
           >
             {app.clearRecentlyViewed}
           </button>
