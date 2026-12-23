@@ -48,6 +48,8 @@ export const de: Messages = {
     imageUnavailable: 'Dieses Webcam-Bild ist zurzeit nicht verfügbar',
     openWebcamSite: '{name} auf der Website der Webcam öffnen',
     webcamAltitude: '{altitude} m ü. M.',
+    webcamStack: '{count} Webcams bei {name}',
+    webcamStackHeading: '{count} Webcams an diesem Ort',
     altitudeLegend: 'Mindesthöhe',
     altitudeAll: 'Alle',
     altitudeAllLabel: 'Alle Höhen',
@@ -99,7 +101,7 @@ export const de: Messages = {
       'Live-Webcams aus der ganzen Schweiz auf einer Karte, mit der aktuellen Temperatur und dem Wind daneben. Schau, bevor du gehst, und finde heraus, wo heute die Sonne scheint.',
     webcamsTerm: 'Webcams',
     webcamsDetail:
-      'Von Hand gesammelt und direkt von ihren öffentlichen Adressen geladen. Tippe auf der Karte auf eine Webcam für das ganze Bild und einen Link zur Website der Webcam, oder {browse}.',
+      'Von Hand gesammelt und direkt von ihren öffentlichen Adressen geladen. Tippe auf der Karte auf eine Webcam für das ganze Bild und einen Link zur Website der Webcam, oder {browse}. Stehen mehrere dicht beieinander, zeigt die Karte ein Bild mit ihrer Anzahl: Ein Tipp darauf zoomt hinein oder listet sie auf.',
     browseWebcams: 'stöbere in allen Webcams',
     weatherTerm: 'Wetterdaten',
     weatherDetail:

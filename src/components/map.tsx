@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import { type FC, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AttributionControl, LayerGroup, MapContainer, Marker, Popup } from 'react-leaflet';
 import {
+  camIconSize,
   INITIAL_CENTER,
   INITIAL_ZOOM,
   MAP_ATTRIBUTION,
@@ -30,6 +31,7 @@ import { CAM_SEARCH_PARAM, mapPath, mapWithWebcamPath } from '@/utils/paths';
 import { groupByPlace, type Place } from '@/utils/places';
 import { saveLayerToCookie, saveMinAltitudeToCookie } from '@/utils/preferenceCookie';
 import { saveRecentlyViewed } from '@/utils/recentlyViewed';
+import { type Stack, stackWebcams } from '@/utils/stackWebcams';
 import { AltitudeFilter } from './altitude-filter';
 import { Cam } from './cam';
 import { CamOverlay } from './cam-overlay';
@@ -41,6 +43,7 @@ import { MapSearch } from './map-search';
 import { StationDetails } from './station-details';
 import { StationMarker } from './station-marker';
 import { VectorTileLayer } from './vector-tile-layer';
+import { WebcamStack } from './webcam-stack';
 import { Wind } from './wind';
 
 type Props = {
@@ -68,6 +71,10 @@ const CAM_HISTORY_KEY = 'sunpeakCam';
 // Around a place's webcams when the map is fitted to them, so none sits under the header or the dock
 const PLACE_PADDING_TOP_LEFT: [number, number] = [48, 72];
 const PLACE_PADDING_BOTTOM_RIGHT: [number, number] = [48, 176];
+
+// Around a stack's list when the map moves to show it whole
+const STACK_PADDING_TOP_LEFT: [number, number] = [10, 64];
+const STACK_PADDING_BOTTOM_RIGHT: [number, number] = [10, 176];
 
 const camSlugFromUrl = () => new URLSearchParams(window.location.search).get(CAM_SEARCH_PARAM);
 
@@ -97,6 +104,12 @@ const WebcamMapComponent: FC<Props> = ({
   const { app } = useMessages();
   // The Leaflet map, for flying to a search result; null until the container has mounted
   const [map, setMap] = useState<LeafletMap | null>(null);
+  // The remembered view, or the default one on the first visit
+  const initialZoom = center ? parseInt(center.zoom, 10) : INITIAL_ZOOM;
+  // Decides which webcams share a thumbnail; follows the map once a zoom has ended
+  const [zoom, setZoom] = useState(initialZoom);
+  // The open list of a stack that no zoom pulls apart, by slug so it shows fresh pictures after a refresh
+  const [activeStackSlugs, setActiveStackSlugs] = useState<string[] | undefined>(undefined);
   const [activeCam, setActiveCam] = useState<Webcam | undefined>(undefined);
   const initialCamOpened = useRef(false);
   const [location, setLocation] = useState<[number, number] | undefined>(undefined);
@@ -256,20 +269,90 @@ const WebcamMapComponent: FC<Props> = ({
   // Only measured sunshine tells where the fog ends; an inversion is too vague to rank webcams by
   const sunLine = boundary?.kind === 'sun' ? boundary.altitude : undefined;
 
+  useEffect(() => {
+    if (!map) {
+      return;
+    }
+
+    const followZoom = () => setZoom(map.getZoom());
+    followZoom();
+    map.on('zoomend', followZoom);
+
+    return () => {
+      map.off('zoomend', followZoom);
+    };
+  }, [map]);
+
+  // Webcams whose thumbnails would cover each other share the one of the highest
+  const stacks = useMemo(
+    () =>
+      stackWebcams(
+        webcamData.filter((webcam) => isHighEnough(webcam.altitude)),
+        zoom,
+        camIconSize(zoom),
+      ),
+    [webcamData, isHighEnough, zoom],
+  );
+
+  // A tap on a stack zooms in until its webcams stand apart. Where no zoom does that, it lists them
+  const openStack = useCallback(
+    ({ members }: Stack<Webcam>) => {
+      const splitsWhenZoomed = zoom < MAX_ZOOM && stackWebcams(members, MAX_ZOOM, camIconSize(MAX_ZOOM)).length > 1;
+
+      if (map && splitsWhenZoomed) {
+        const bounds = latLngBounds(members.map(({ latitude, longitude }): LatLngTuple => [latitude, longitude]));
+        map.fitBounds(bounds, {
+          paddingTopLeft: PLACE_PADDING_TOP_LEFT,
+          paddingBottomRight: PLACE_PADDING_BOTTOM_RIGHT,
+          maxZoom: MAX_ZOOM,
+        });
+      } else {
+        setActiveStackSlugs(members.map(({ slug }) => slug));
+      }
+    },
+    [map, zoom],
+  );
+
+  const selectWebcam = useCallback(
+    (webcam: Webcam) => {
+      const stack = stacks.find(({ face }) => face.slug === webcam.slug);
+
+      if (stack && stack.members.length > 1) {
+        openStack(stack);
+      } else {
+        openCam(webcam);
+      }
+    },
+    [stacks, openStack, openCam],
+  );
+
   const allWebcams = useMemo(
     () =>
-      webcamData
-        .filter((webcam) => isHighEnough(webcam.altitude))
-        .map((webcam) => (
-          <Cam
-            key={webcam.slug}
-            webcam={webcam}
-            refreshQuery={refreshQuery}
-            isLow={sunLine !== undefined && webcam.altitude !== undefined && webcam.altitude < sunLine}
-            onSelected={openCam}
-          />
-        )),
-    [webcamData, refreshQuery, openCam, isHighEnough, sunLine],
+      stacks.map(({ face, members }) => (
+        <Cam
+          key={face.slug}
+          webcam={face}
+          refreshQuery={refreshQuery}
+          isLow={sunLine !== undefined && face.altitude !== undefined && face.altitude < sunLine}
+          count={members.length}
+          onSelected={selectWebcam}
+        />
+      )),
+    [stacks, refreshQuery, selectWebcam, sunLine],
+  );
+
+  const activeStack = useMemo(
+    () => activeStackSlugs?.flatMap((slug) => webcamData.find((webcam) => webcam.slug === slug) ?? []),
+    [activeStackSlugs, webcamData],
+  );
+  const closeStack = useCallback(() => setActiveStackSlugs(undefined), []);
+  const stackPopupEvents = useMemo(() => ({ remove: closeStack }), [closeStack]);
+  const openCamFromStack = useCallback(
+    (webcam: Webcam) => {
+      closeStack();
+      openCam(webcam);
+    },
+    [closeStack, openCam],
   );
   const closeStation = useCallback(() => setActiveStationId(undefined), []);
   // Leaflet closes the popup itself on a map click; keep the state in step
@@ -299,9 +382,7 @@ const WebcamMapComponent: FC<Props> = ({
     [windData, isHighEnough],
   );
 
-  // The remembered view, or the default one on the first visit
   const initialCenter: LatLngTuple = center ? [parseFloat(center.centerLat), parseFloat(center.centerLon)] : INITIAL_CENTER;
-  const initialZoom = center ? parseInt(center.zoom, 10) : INITIAL_ZOOM;
 
   return (
     <div className="relative h-full w-full">
@@ -340,6 +421,26 @@ const WebcamMapComponent: FC<Props> = ({
             eventHandlers={stationPopupEvents}
           >
             <StationDetails station={activeStation} onClose={closeStation} />
+          </Popup>
+        )}
+        {activeStack && activeStack.length > 0 && (
+          <Popup
+            key={activeStack[0].slug}
+            position={[activeStack[0].latitude, activeStack[0].longitude]}
+            offset={[0, -camIconSize(zoom) / 2]}
+            closeButton={false}
+            className="station-popup"
+            // Clear of the header and the dock, which float over the map
+            autoPanPaddingTopLeft={STACK_PADDING_TOP_LEFT}
+            autoPanPaddingBottomRight={STACK_PADDING_BOTTOM_RIGHT}
+            eventHandlers={stackPopupEvents}
+          >
+            <WebcamStack
+              webcams={activeStack}
+              refreshQuery={refreshQuery}
+              onSelect={openCamFromStack}
+              onClose={closeStack}
+            />
           </Popup>
         )}
         <MapEvents />
