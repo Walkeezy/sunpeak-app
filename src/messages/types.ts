@@ -66,7 +66,11 @@ export type Messages = {
     webcamCountOne: string;
     webcamCount: string;
     // The caption under an open webcam
-    nearestTemperature: string;
+    captionTemperature: string;
+    captionGusts: string;
+    captionSunshine: string;
+    captionLower: string;
+    captionHigher: string;
     distanceUnderOneKm: string;
     distanceKm: string;
     share: string;

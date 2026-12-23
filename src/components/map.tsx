@@ -246,11 +246,13 @@ const WebcamMapComponent: FC<Props> = ({
     [temperatureData, windData, sunshineData],
   );
   const activeStation = activeStationId ? stations.get(activeStationId) : undefined;
-  // The temperature nearest to the open webcam, for its caption
-  const activeCamNearest = useMemo(
-    () => (activeCam ? nearestMeasurement(temperatureData, activeCam.latitude, activeCam.longitude) : undefined),
-    [activeCam, temperatureData],
-  );
+  // Everything measured by the temperature station nearest to the open webcam, for its caption
+  const activeCamNearest = useMemo(() => {
+    const nearest = activeCam && nearestMeasurement(temperatureData, activeCam.latitude, activeCam.longitude);
+    const station = nearest && stations.get(nearest.measurement.id);
+
+    return station && { station, distanceKm: nearest.distanceKm };
+  }, [activeCam, temperatureData, stations]);
   const boundary = useMemo(() => fogBoundary([...stations.values()]), [stations]);
   const closeStation = useCallback(() => setActiveStationId(undefined), []);
   // Leaflet closes the popup itself on a map click; keep the state in step
