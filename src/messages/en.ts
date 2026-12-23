@@ -159,7 +159,7 @@ export const en: Messages = {
     website: 'Webcam website',
     nearby: 'Webcams nearby',
     allInPlace: 'All webcams in {place}',
-    about: 'Temperature and wind are the latest ten-minute measurements from MeteoSwiss. Browse {webcams}.',
+    about: 'Temperature, sunshine and wind are the latest ten-minute measurements from MeteoSwiss. Browse {webcams}.',
     allWebcamsLink: 'all webcams',
   },
   notFound: {

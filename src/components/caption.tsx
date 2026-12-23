@@ -5,17 +5,15 @@ import { type FC, useEffect, useState } from 'react';
 import { SITE_URL } from '@/config';
 import { fill } from '@/i18n/format';
 import { useLocale, useMessages } from '@/i18n/messages-provider';
-import type { Station } from '@/services/stationData';
 import type { Webcam } from '@/services/webcamData';
+import type { NearestStation } from '@/utils/nearestStation';
 import { webcamPagePath } from '@/utils/paths';
-import { stationReadings, stationSource } from '@/utils/stationReadings';
+import { stationReadingsLine, stationSource } from '@/utils/stationReadings';
 import { webcamSubtitle } from '@/utils/webcamSubtitle';
 import { iconButtonClasses } from './icon-button';
 import { CheckIcon } from './icons/check';
 import { LinkIcon } from './icons/link';
 import { ShareIcon } from './icons/share';
-
-export type NearestStation = { station: Station; distanceKm: number };
 
 type Props = {
   webcam: Webcam;
@@ -117,12 +115,7 @@ export const Caption: FC<Props> = ({ webcam, nearest }) => {
       </div>
       {nearest && (
         <div data-test-id="caption-station" className="mt-1 text-center text-sm text-balance">
-          <p className="signage">
-            {/* No-break spaces, so a line only breaks between two readings */}
-            {stationReadings(nearest.station, messages, locale)
-              .map((reading) => reading.replaceAll(' ', '\u00a0'))
-              .join('\u00a0· ')}
-          </p>
+          <p className="signage">{stationReadingsLine(nearest.station, messages, locale)}</p>
           <p className="text-firn/70">
             {stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale)}
           </p>

@@ -151,7 +151,8 @@ export const de: Messages = {
     website: 'Website der Webcam',
     nearby: 'Webcams in der Nähe',
     allInPlace: 'Alle Webcams in {place}',
-    about: 'Temperatur und Wind sind die neusten Zehn-Minuten-Messwerte von MeteoSchweiz. Stöbere in {webcams}.',
+    about:
+      'Temperatur, Sonnenschein und Wind sind die neusten Zehn-Minuten-Messwerte von MeteoSchweiz. Stöbere in {webcams}.',
     allWebcamsLink: 'allen Webcams',
   },
   notFound: {

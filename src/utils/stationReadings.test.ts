@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { de } from '@/messages/de';
 import { en } from '@/messages/en';
 import type { Station } from '@/services/stationData';
-import { stationReadings, stationSource } from './stationReadings';
+import { stationReadings, stationReadingsLine, stationSource } from './stationReadings';
 
 const arosa: Station = {
   id: 'ARO',
@@ -35,6 +35,16 @@ describe('stationReadings', () => {
     expect(stationReadings({ ...arosa, direction: undefined, sunshine: undefined }, de, 'de')).toEqual([
       '-4.2 °C',
       'Böen 45 km/h',
+    ]);
+  });
+});
+
+describe('stationReadingsLine', () => {
+  test('breaks between two readings only', () => {
+    expect(stationReadingsLine(arosa, de, 'de').split(' ')).toEqual([
+      '-4.2\u00a0°C\u00a0·',
+      'Böen\u00a045\u00a0km/h\u00a0aus\u00a0Nordwest\u00a0·',
+      'Sonne\u00a08\u00a0von\u00a010\u00a0Min.',
     ]);
   });
 });
