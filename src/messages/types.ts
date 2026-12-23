@@ -47,15 +47,12 @@ export type Messages = {
     altitudeAll: string;
     altitudeAllLabel: string;
     altitudeStep: string;
-    // The folded filter on phones; {step} is one of the two above
-    altitudeCurrent: string;
     altitudeFrom: string;
     // Toasts when a search result or a shared link changes what the map hides
     altitudeFilterLifted: string;
     webcamsLayerShown: string;
     fogSun: string;
     fogInversion: string;
-    fogAction: string;
     // The status toast while the first data loads
     loading: string;
     // Title of the freshness chip in the header
@@ -74,6 +71,10 @@ export type Messages = {
     captionTemperature: string;
     captionGusts: string;
     captionSunshine: string;
+    // The readings as figures with a label each, in the open webcam
+    captionSunValue: string;
+    captionSunLabel: string;
+    captionGustsFrom: string;
     captionLower: string;
     captionHigher: string;
     distanceUnderOneKm: string;
@@ -81,6 +82,7 @@ export type Messages = {
     share: string;
     linkCopied: string;
     webcamPage: string;
+    webcamSite: string;
   };
   // The popup of a weather station on the map
   station: {

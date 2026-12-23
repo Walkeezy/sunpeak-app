@@ -25,19 +25,19 @@ export const StationDetails: FC<Props> = ({ station, onClose }) => {
   const { altitude, temperature, sunshine, gust, direction } = station;
 
   return (
-    <div data-test-id="station-details" className="on-light text-tinte min-w-44">
+    <div data-test-id="station-details" className="text-firn min-w-44">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="signage text-base leading-tight">{station.name ?? t.fallbackName}</p>
           {altitude !== undefined && (
-            <p className="text-tinte/70 text-sm">{fill(t.altitude, { altitude: formatAltitude(altitude, locale) })}</p>
+            <p className="text-firn/70 text-sm">{fill(t.altitude, { altitude: formatAltitude(altitude, locale) })}</p>
           )}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="hover:bg-tinte/10 -mt-3 -mr-3 flex size-11 shrink-0 items-center justify-center rounded-md sm:pointer-fine:-mt-2 sm:pointer-fine:-mr-2 sm:pointer-fine:size-9"
+          className="-mt-3 -mr-3 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10 sm:pointer-fine:-mt-2 sm:pointer-fine:-mr-2 sm:pointer-fine:size-9"
         >
           <CloseIcon size={14} />
         </button>
@@ -68,7 +68,7 @@ export const StationDetails: FC<Props> = ({ station, onClose }) => {
         )}
       </dl>
 
-      {time && <p className="text-tinte/60 mt-2 text-xs">{fill(t.measuredAt, { time })}</p>}
+      {time && <p className="text-firn/70 mt-2 text-xs">{fill(t.measuredAt, { time })}</p>}
     </div>
   );
 };

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { de } from '@/messages/de';
 import { en } from '@/messages/en';
 import type { Station } from '@/services/stationData';
-import { stationReadings, stationReadingsLine, stationSource } from './stationReadings';
+import { isSunny, stationFacts, stationReadings, stationReadingsLine, stationSource } from './stationReadings';
 
 const arosa: Station = {
   id: 'ARO',
@@ -65,5 +65,33 @@ describe('stationSource', () => {
     expect(
       stationSource({ ...arosa, name: undefined, altitude: undefined, measuredAt: undefined }, 6.2, 2865, de, 'de'),
     ).toBe('Wetterstation, 6 km');
+  });
+});
+
+describe('stationFacts', () => {
+  test('pairs every reading with its label', () => {
+    expect(stationFacts(arosa, de, 'de')).toEqual([
+      { label: 'Temperatur', value: '-4.2 °C' },
+      { label: 'Minuten Sonne', value: '8 von 10', isSunny: true },
+      { label: 'Böen aus Nordwest', value: '45 km/h' },
+    ]);
+    expect(stationFacts(arosa, en, 'en')).toEqual([
+      { label: 'Temperature', value: '-4.2 °C' },
+      { label: 'minutes of sun', value: '8 of 10', isSunny: true },
+      { label: 'Gusts from the northwest', value: '45 km/h' },
+    ]);
+  });
+
+  test('leaves out what the station does not measure and names gusts without a direction', () => {
+    expect(stationFacts({ ...arosa, temperature: undefined, direction: undefined, sunshine: 0 }, de, 'de')).toEqual([
+      { label: 'Minuten Sonne', value: '0 von 10', isSunny: false },
+      { label: 'Böen', value: '45 km/h' },
+    ]);
+  });
+});
+
+describe('isSunny', () => {
+  test('counts a station as in the sun from five minutes out of ten', () => {
+    expect([undefined, 0, 4, 5, 10].map(isSunny)).toEqual([false, false, false, true, true]);
   });
 });

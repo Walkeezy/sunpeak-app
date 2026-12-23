@@ -1,62 +1,24 @@
-import { Control as LeafletControl, type LocationEvent } from 'leaflet';
-import { type FC, useEffect, useRef } from 'react';
-import { useMap } from 'react-leaflet';
+'use client';
+
+import type { Map as LeafletMap, LocationEvent } from 'leaflet';
+import { type FC, useEffect } from 'react';
 import { MAX_ZOOM } from '@/config';
 import { useMessages } from '@/i18n/messages-provider';
 
 type Props = {
+  // Null until the map has mounted
+  map: LeafletMap | null;
   onLocationFound: (location: [number, number]) => void;
   onLocationError: () => void;
 };
 
-export const LocationControl: FC<Props> = ({ onLocationFound, onLocationError }) => {
-  const map = useMap();
+// Moves the map to where the user is. A button of the app rather than a Leaflet control, so it can sit on the dock
+export const LocationControl: FC<Props> = ({ map, onLocationFound, onLocationError }) => {
   const label = useMessages().app.showLocation;
-  const controlRef = useRef<LeafletControl | null>(null);
 
   useEffect(() => {
-    if (!controlRef.current) {
-      const control = new LeafletControl({ position: 'bottomright' });
-
-      control.onAdd = () => {
-        const div = document.createElement('div');
-        div.className = 'leaflet-control';
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className =
-          'on-light flex size-11 items-center justify-center rounded-lg bg-firn text-tinte shadow-md hover:bg-white';
-        button.title = label;
-        button.setAttribute('aria-label', label);
-        button.innerHTML = `
-          <svg
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <circle cx="12" cy="12" r="4" />
-          </svg>
-        `;
-
-        button.onclick = () => {
-          map.locate({ setView: true, maxZoom: MAX_ZOOM });
-        };
-
-        div.appendChild(button);
-
-        return div;
-      };
-
-      controlRef.current = control;
-      control.addTo(map);
+    if (!map) {
+      return;
     }
 
     const handleLocationFound = (e: LocationEvent) => {
@@ -73,12 +35,33 @@ export const LocationControl: FC<Props> = ({ onLocationFound, onLocationError })
     return () => {
       map.off('locationfound', handleLocationFound);
       map.off('locationerror', handleLocationError);
-      if (controlRef.current) {
-        controlRef.current.remove();
-        controlRef.current = null;
-      }
     };
-  }, [map, label, onLocationFound, onLocationError]);
+  }, [map, onLocationFound, onLocationError]);
 
-  return null;
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      data-test-id="locate-button"
+      onClick={() => map?.locate({ setView: true, maxZoom: MAX_ZOOM })}
+      className="glass text-firn pointer-events-auto flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-schiefer"
+    >
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="12" cy="12" r="7.5" />
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" />
+      </svg>
+    </button>
+  );
 };

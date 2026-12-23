@@ -65,8 +65,9 @@ type Props = {
 // Marks history entries this component pushed, so closing can go back instead of piling up entries
 const CAM_HISTORY_KEY = 'sunpeakCam';
 
-// Around a place's webcams when the map is fitted to them, so none sits under the controls
-const PLACE_PADDING: [number, number] = [56, 56];
+// Around a place's webcams when the map is fitted to them, so none sits under the header or the dock
+const PLACE_PADDING_TOP_LEFT: [number, number] = [48, 72];
+const PLACE_PADDING_BOTTOM_RIGHT: [number, number] = [48, 176];
 
 const camSlugFromUrl = () => new URLSearchParams(window.location.search).get(CAM_SEARCH_PARAM);
 
@@ -226,7 +227,11 @@ const WebcamMapComponent: FC<Props> = ({
         map.setView([place.webcams[0].latitude, place.webcams[0].longitude], MAX_ZOOM);
       } else {
         const bounds = latLngBounds(place.webcams.map(({ latitude, longitude }): LatLngTuple => [latitude, longitude]));
-        map.fitBounds(bounds, { padding: PLACE_PADDING, maxZoom: MAX_ZOOM });
+        map.fitBounds(bounds, {
+          paddingTopLeft: PLACE_PADDING_TOP_LEFT,
+          paddingBottomRight: PLACE_PADDING_BOTTOM_RIGHT,
+          maxZoom: MAX_ZOOM,
+        });
       }
 
       saveRecentlyViewed({ kind: 'place', slug: place.slug });
@@ -236,14 +241,6 @@ const WebcamMapComponent: FC<Props> = ({
   );
 
   const places = useMemo(() => groupByPlace(webcamData).places, [webcamData]);
-
-  const allWebcams = useMemo(
-    () =>
-      webcamData
-        .filter((webcam) => isHighEnough(webcam.altitude))
-        .map((webcam) => <Cam key={webcam.slug} webcam={webcam} refreshQuery={refreshQuery} onSelected={openCam} />),
-    [webcamData, refreshQuery, openCam, isHighEnough],
-  );
 
   const stations = useMemo(
     () => mergeStations(temperatureData, windData, sunshineData),
@@ -256,6 +253,24 @@ const WebcamMapComponent: FC<Props> = ({
     [activeCam, temperatureData, stations],
   );
   const boundary = useMemo(() => fogBoundary([...stations.values()]), [stations]);
+  // Only measured sunshine tells where the fog ends; an inversion is too vague to rank webcams by
+  const sunLine = boundary?.kind === 'sun' ? boundary.altitude : undefined;
+
+  const allWebcams = useMemo(
+    () =>
+      webcamData
+        .filter((webcam) => isHighEnough(webcam.altitude))
+        .map((webcam) => (
+          <Cam
+            key={webcam.slug}
+            webcam={webcam}
+            refreshQuery={refreshQuery}
+            isLow={sunLine !== undefined && webcam.altitude !== undefined && webcam.altitude < sunLine}
+            onSelected={openCam}
+          />
+        )),
+    [webcamData, refreshQuery, openCam, isHighEnough, sunLine],
+  );
   const closeStation = useCallback(() => setActiveStationId(undefined), []);
   // Leaflet closes the popup itself on a map click; keep the state in step
   const stationPopupEvents = useMemo(() => ({ remove: closeStation }), [closeStation]);
@@ -328,24 +343,32 @@ const WebcamMapComponent: FC<Props> = ({
           </Popup>
         )}
         <MapEvents />
-        <LocationControl onLocationFound={setLocation} onLocationError={onLocationError} />
         {location && <Marker position={location} icon={locationIcon} />}
       </MapContainer>
       {isSearchOpen && (
-        <div className="pointer-events-none absolute inset-x-3 top-3 z-[1060] flex justify-center">
-          <MapSearch
-            webcams={webcamData}
-            places={places}
-            onSelectWebcam={showWebcam}
-            onSelectPlace={showPlace}
-            onClose={onSearchClose}
-          />
-        </div>
+        <>
+          {/* Only dims: a tap outside the search still reaches the map and closes the panel */}
+          <div className="bg-tinte/50 pointer-events-none absolute inset-0 z-[1055]" />
+          <div className="pointer-events-none absolute inset-x-2.5 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[1060] flex justify-center">
+            <MapSearch
+              webcams={webcamData}
+              places={places}
+              onSelectWebcam={showWebcam}
+              onSelectPlace={showPlace}
+              onClose={onSearchClose}
+            />
+          </div>
+        </>
       )}
-      <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] left-[0.625rem] z-[1000] flex flex-col items-start gap-1.5">
-        {boundary && <FogHint boundary={boundary} minAltitude={minAltitude} onChange={changeMinAltitude} />}
-        <AltitudeFilter value={minAltitude} onChange={changeMinAltitude} />
-        <LayerToggles visibility={visibility} onToggle={toggleLayer} />
+      {/* The dock spans the phone's width and keeps to the left corner on wider screens, the locate button above
+          it or in the right corner. Between them the map stays in reach */}
+      <div className="pointer-events-none absolute inset-x-2.5 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-[1000] flex flex-col items-end gap-2.5 sm:flex-row-reverse sm:justify-between">
+        <LocationControl map={map} onLocationFound={setLocation} onLocationError={onLocationError} />
+        <div className="glass text-firn pointer-events-auto flex w-full flex-col gap-2 rounded-[22px] p-2 sm:w-[23rem]">
+          {boundary && <FogHint boundary={boundary} />}
+          <AltitudeFilter value={minAltitude} onChange={changeMinAltitude} boundary={boundary} />
+          <LayerToggles visibility={visibility} onToggle={toggleLayer} />
+        </div>
       </div>
     </div>
   );

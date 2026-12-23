@@ -11,7 +11,9 @@ import { webcamsPath } from '@/utils/paths';
 import type { Place } from '@/utils/places';
 import { clearRecentlyViewed, readRecentlyViewed, resolveRecentlyViewed } from '@/utils/recentlyViewed';
 import { searchWebcams } from '@/utils/searchWebcams';
+import { CameraIcon } from './icons/camera';
 import { CloseIcon } from './icons/close';
+import { PinIcon } from './icons/pin';
 import { SearchIcon } from './icons/search';
 
 type Props = {
@@ -23,7 +25,7 @@ type Props = {
 };
 
 const resultClasses =
-  'focus:bg-tinte/10 hover:bg-tinte/10 flex w-full items-baseline justify-between gap-3 px-4 py-2 text-left outline-none';
+  'flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2 text-left outline-none hover:bg-white/10 focus:bg-white/10';
 
 // Finds a webcam or a place by name and takes the map there. While the field is empty it offers the last viewed
 // ones, so a known place is two taps away. Arrow keys walk from the field through the
@@ -114,95 +116,100 @@ export const MapSearch: FC<Props> = ({ webcams, places, onSelectWebcam, onSelect
       ref={panelRef}
       data-test-id="map-search"
       onKeyDown={handleKeyDown}
-      className="on-light bg-firn text-tinte motion-safe:animate-rise pointer-events-auto w-full max-w-md overflow-hidden rounded-lg shadow-lg"
+      className="text-firn motion-safe:animate-rise pointer-events-auto flex w-full max-w-md flex-col gap-2"
     >
-      <div className="flex items-center gap-1 p-1">
-        <span className="text-tinte/60 ms-2 flex shrink-0">
-          <SearchIcon size={18} />
-        </span>
-        <input
-          ref={inputRef}
-          // A text field: the search type adds the browser's own clear button next to the panel's close button
-          type="text"
-          inputMode="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              select(0);
-            }
-          }}
-          placeholder={app.searchPlaceholder}
-          aria-label={app.search}
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="search"
-          // The panel only exists while the search is open, so the field takes the focus the button had
-          // biome-ignore lint/a11y/noAutofocus: the search opens on an explicit tap or "/", focus belongs in the field
-          autoFocus
-          className="signage placeholder:text-tinte/50 h-11 min-w-0 grow bg-transparent px-2 text-base outline-none placeholder:font-normal placeholder:font-stretch-normal sm:pointer-fine:h-9"
-        />
+      <div className="flex items-center gap-1.5">
+        <div className="glass flex h-12 min-w-0 grow items-center gap-2.5 rounded-full px-4">
+          <span className="text-firn/70 flex shrink-0">
+            <SearchIcon size={18} />
+          </span>
+          <input
+            ref={inputRef}
+            // A text field: the search type adds the browser's own clear button next to the panel's close button
+            type="text"
+            inputMode="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                select(0);
+              }
+            }}
+            placeholder={app.searchPlaceholder}
+            aria-label={app.search}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            // The panel only exists while the search is open, so the field takes the focus the button had
+            // biome-ignore lint/a11y/noAutofocus: the search opens on an explicit tap or "/", focus belongs in the field
+            autoFocus
+            className="signage placeholder:text-firn/60 h-full min-w-0 grow bg-transparent text-base outline-none placeholder:font-normal placeholder:font-stretch-normal"
+          />
+        </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={app.closeSearch}
-          className="hover:bg-tinte/10 flex size-11 shrink-0 items-center justify-center rounded-md sm:pointer-fine:size-9"
+          className="glass hover:bg-schiefer flex size-12 shrink-0 items-center justify-center rounded-full transition-colors"
         >
           <CloseIcon size={16} />
         </button>
       </div>
 
-      {!hasQuery && results.length > 0 && (
-        <div className="border-tinte/10 text-tinte/70 flex items-center justify-between border-t pt-1 pr-1 pl-4 text-sm">
-          <span aria-hidden="true">{app.recentlyViewed}</span>
-          <button
-            type="button"
-            onClick={clearRecent}
-            aria-label={`${app.recentlyViewed}: ${app.clearRecentlyViewed}`}
-            className="hover:bg-tinte/10 flex h-11 items-center rounded-md px-3 sm:pointer-fine:h-9"
+      <div className="glass overflow-hidden rounded-[22px]">
+        {!hasQuery && results.length > 0 && (
+          <div className="text-firn/70 flex items-center justify-between pt-1 pr-1 pl-3.5 text-[13px]">
+            <span aria-hidden="true">{app.recentlyViewed}</span>
+            <button
+              type="button"
+              onClick={clearRecent}
+              aria-label={`${app.recentlyViewed}: ${app.clearRecentlyViewed}`}
+              className="signage text-firn flex h-11 items-center rounded-full px-3 text-sm hover:bg-white/10 sm:pointer-fine:h-9"
+            >
+              {app.clearRecentlyViewed}
+            </button>
+          </div>
+        )}
+
+        {(hasQuery || results.length > 0) && (
+          <ul
+            className={joinClasses(['max-h-[50vh] overflow-y-auto', hasQuery ? 'py-1' : 'pb-1'])}
+            aria-label={hasQuery ? app.search : app.recentlyViewed}
           >
-            {app.clearRecentlyViewed}
-          </button>
-        </div>
-      )}
+            {results.length === 0 ? (
+              <li className="text-firn/70 px-3.5 py-3 text-sm">{fill(app.searchNoResults, { query: query.trim() })}</li>
+            ) : (
+              results.map((result, index) => {
+                const key = result.kind === 'place' ? `place-${result.place.slug}` : `webcam-${result.webcam.slug}`;
+                const name = result.kind === 'place' ? result.place.name : result.webcam.name;
+                const detail =
+                  result.kind === 'place' ? formatWebcamCount(app, result.place.webcams.length) : result.webcam.city.trim();
 
-      {(hasQuery || results.length > 0) && (
-        <ul
-          className={joinClasses(['max-h-[50vh] overflow-y-auto', hasQuery ? 'border-tinte/10 border-t py-1' : 'pb-1'])}
-          aria-label={hasQuery ? app.search : app.recentlyViewed}
-        >
-          {results.length === 0 ? (
-            <li className="text-tinte/70 px-4 py-3 text-sm">{fill(app.searchNoResults, { query: query.trim() })}</li>
-          ) : (
-            results.map((result, index) => {
-              const key = result.kind === 'place' ? `place-${result.place.slug}` : `webcam-${result.webcam.slug}`;
-              const name = result.kind === 'place' ? result.place.name : result.webcam.name;
-              const detail =
-                result.kind === 'place' ? formatWebcamCount(app, result.place.webcams.length) : result.webcam.city.trim();
+                return (
+                  <li key={key}>
+                    <button type="button" data-result tabIndex={-1} onClick={() => select(index)} className={resultClasses}>
+                      <span className="text-firn/70 flex shrink-0">
+                        {result.kind === 'place' ? <PinIcon size={18} /> : <CameraIcon size={18} />}
+                      </span>
+                      <span className="signage min-w-0 grow truncate text-base">{name}</span>
+                      {detail && <span className="text-firn/70 shrink-0 text-[13px]">{detail}</span>}
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        )}
 
-              return (
-                <li key={key}>
-                  <button type="button" data-result tabIndex={-1} onClick={() => select(index)} className={resultClasses}>
-                    <span className={joinClasses(['signage truncate text-base', result.kind === 'webcam' && 'font-medium'])}>
-                      {name}
-                    </span>
-                    {detail && <span className="text-tinte/70 shrink-0 text-sm">{detail}</span>}
-                  </button>
-                </li>
-              );
-            })
-          )}
-        </ul>
-      )}
-
-      <div className="border-tinte/10 border-t px-4 py-2 text-sm">
         <NextLink
           href={webcamsPath(locale)}
-          className="hover:decoration-current decoration-sonne font-medium underline decoration-2 underline-offset-4"
+          className="group flex h-11 items-center border-t border-white/10 px-3.5 text-sm font-medium hover:bg-white/10"
         >
-          {nav.allWebcams}
+          <span className="decoration-sonne underline decoration-2 underline-offset-4 group-hover:decoration-current">
+            {nav.allWebcams}
+          </span>
         </NextLink>
       </div>
     </div>

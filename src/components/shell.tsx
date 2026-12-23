@@ -5,7 +5,6 @@ import type { FC, PropsWithChildren, ReactNode } from 'react';
 import { useLocale, useMessages } from '@/i18n/messages-provider';
 import { joinClasses } from '@/utils/joinClasses';
 import { infoPath, webcamsPath } from '@/utils/paths';
-import { Header } from './header';
 import { iconButtonClasses } from './icon-button';
 import { InfoIcon } from './icons/info';
 import { WebcamsIcon } from './icons/webcams';
@@ -19,16 +18,20 @@ type Props = PropsWithChildren<{
   banner?: ReactNode;
 }>;
 
-// Page frame of the map: the header, the toast slot over the map and the map itself
+// Page frame of the map: the map fills the screen, the header and the toast slot float over it
 export const Shell: FC<Props> = ({ actions, banner, children }) => {
   const locale = useLocale();
   const { nav } = useMessages();
 
   return (
-    <div className="absolute top-0 left-0 flex h-full w-full flex-col">
-      <Header>
-        <Logo />
-        <div className="ms-auto flex items-center">
+    <div className="absolute inset-0">
+      {/* Only the logo and the buttons take taps; between and below them the map stays in reach */}
+      <header className="from-tinte/90 text-firn pointer-events-none absolute inset-x-0 top-0 z-[1040] flex items-start gap-1 bg-linear-to-b to-transparent px-2 pt-[calc(env(safe-area-inset-top)+0.375rem)] pb-9">
+        {/* On the narrowest phones the mark stands alone, so the buttons keep their size and the time its place */}
+        <div className="flex h-11 items-center max-[350px]:[&_h1]:sr-only">
+          <Logo />
+        </div>
+        <div className="pointer-events-auto ms-auto flex items-center">
           {actions}
           {/* A plain link to the index, so search engines find the webcam pages from the map. On phones the
               search panel carries the link, so the header keeps room for the freshness chip */}
@@ -45,11 +48,15 @@ export const Shell: FC<Props> = ({ actions, banner, children }) => {
             <InfoIcon />
           </NextLink>
         </div>
-      </Header>
+      </header>
 
-      <main data-test-id="index-page" className="bg-nacht relative grow">
+      <main data-test-id="index-page" className="bg-nacht absolute inset-0">
         {children}
-        {banner && <div className="pointer-events-none absolute inset-x-3 top-3 z-[1050] flex justify-center">{banner}</div>}
+        {banner && (
+          <div className="pointer-events-none absolute inset-x-3 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[1050] flex justify-center">
+            {banner}
+          </div>
+        )}
       </main>
     </div>
   );

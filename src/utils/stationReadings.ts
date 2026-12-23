@@ -39,6 +39,43 @@ export const stationReadings = ({ temperature, gust, direction, sunshine }: Stat
   return readings;
 };
 
+// Minutes of sunshine out of ten from which a station counts as in the sun
+const SUNNY_MINUTES = 5;
+
+export const isSunny = (sunshine: number | undefined): boolean => sunshine !== undefined && sunshine >= SUNNY_MINUTES;
+
+type Fact = { label: string; value: string; isSunny?: boolean };
+
+// The same readings as a figure with a label each, for the open webcam: "-4.2 °C" over "Temperatur"
+export const stationFacts = ({ temperature, gust, direction, sunshine }: Station, t: Texts, locale: Locale): Fact[] => {
+  const facts: Fact[] = [];
+
+  if (temperature !== undefined) {
+    const value = new Intl.NumberFormat(NUMBER_LOCALES[locale], { maximumFractionDigits: 1 }).format(temperature);
+    facts.push({ label: t.station.temperature, value: fill(t.app.captionTemperature, { value }) });
+  }
+
+  if (sunshine !== undefined) {
+    facts.push({
+      label: t.app.captionSunLabel,
+      value: fill(t.app.captionSunValue, { minutes: sunshine }),
+      isSunny: isSunny(sunshine),
+    });
+  }
+
+  if (gust !== undefined) {
+    facts.push({
+      label:
+        direction === undefined
+          ? t.station.gusts
+          : fill(t.app.captionGustsFrom, { direction: t.station.compass[compassDirection(direction)] }),
+      value: fill(t.station.gustSpeed, { speed: Math.round(gust) }),
+    });
+  }
+
+  return facts;
+};
+
 // The readings on one line that only breaks between two of them, hence the no-break spaces
 export const stationReadingsLine = (station: Station, t: Texts, locale: Locale): string =>
   stationReadings(station, t, locale)
