@@ -39,12 +39,13 @@ const glyphs: Record<LayerName, FC> = {
   ),
 };
 
-// The layer name is the cookie key and test id; the label comes from the messages
+// The layer name is the cookie key and test id; the label comes from the messages. On phones the label sits under
+// its glyph, so all four fit next to the locate button; targets are 44px wherever a finger points
 export const LayerToggles: FC<Props> = ({ visibility, onToggle }) => {
   const { app } = useMessages();
 
   return (
-    <fieldset className="on-light bg-firn text-tinte flex gap-1 rounded-lg p-1 shadow-md">
+    <fieldset className="on-light bg-firn text-tinte flex gap-0.5 rounded-lg p-1 shadow-md sm:gap-1">
       <legend className="sr-only">{app.layersLegend}</legend>
       {LAYERS.map((layer) => {
         const Glyph = glyphs[layer];
@@ -59,13 +60,13 @@ export const LayerToggles: FC<Props> = ({ visibility, onToggle }) => {
             data-test-id={`layer-toggle-${layer.toLowerCase()}`}
             onClick={() => onToggle(layer)}
             className={joinClasses([
-              'signage flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors',
+              'signage flex h-12 min-w-11 flex-col items-center justify-center gap-1 rounded-md px-1 text-xs leading-none transition-colors',
+              'sm:h-11 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-sm sm:pointer-fine:h-9',
               isOn ? 'bg-tinte text-firn' : 'text-tinte/70 hover:bg-tinte/10',
             ])}
           >
             <Glyph />
-            {/* Four labels don't fit next to the locate button on a phone; there the glyphs carry the legend */}
-            <span className="sr-only sm:not-sr-only">{app.layers[layer]}</span>
+            <span>{app.layers[layer]}</span>
           </button>
         );
       })}

@@ -51,6 +51,7 @@ export const en: Messages = {
     altitudeAll: 'All',
     altitudeAllLabel: 'All altitudes',
     altitudeStep: '{altitude}+',
+    altitudeCurrent: 'Altitude: {step}',
     altitudeFrom: 'From {altitude} m above sea level',
     altitudeFilterLifted: 'Altitude filter removed for {name}',
     webcamsLayerShown: 'Webcams turned on for {name}',

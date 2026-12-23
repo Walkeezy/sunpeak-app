@@ -1,6 +1,6 @@
 'use client';
 
-import { type FC, useState } from 'react';
+import { type FC, useRef, useState } from 'react';
 import { ALTITUDE_STEPS } from '@/config';
 import { fill } from '@/i18n/format';
 import { useLocale, useMessages } from '@/i18n/messages-provider';
@@ -24,25 +24,36 @@ const MountainGlyph: FC = () => (
   </svg>
 );
 
-// Hides webcams and stations below the chosen altitude, e.g. to look above the fog. On phones it folds to the
-// mountain and the current step until tapped, so the map keeps its bottom edge; from the small breakpoint
-// up the whole row is always there
+// Hides webcams and stations below the chosen altitude, e.g. to look above the fog. On phones it folds to one
+// button with the current step until tapped, so the map keeps its bottom edge; from the small breakpoint up the
+// whole row is always there
 export const AltitudeFilter: FC<Props> = ({ value, onChange }) => {
   const { app } = useMessages();
   const locale = useLocale();
   const [isExpanded, setExpanded] = useState(false);
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const stepLabel = (step: number) =>
+    step === 0 ? app.altitudeAll : fill(app.altitudeStep, { altitude: formatAltitude(step, locale) });
 
   return (
     <fieldset className="on-light bg-firn text-tinte flex items-center gap-1 rounded-lg p-1 shadow-md">
       <legend className="sr-only">{app.altitudeLegend}</legend>
       <button
+        ref={handleRef}
         type="button"
+        data-test-id="altitude-handle"
         aria-expanded={isExpanded}
-        aria-label={app.altitudeLegend}
+        aria-label={isExpanded ? app.altitudeLegend : undefined}
         onClick={() => setExpanded((expanded) => !expanded)}
-        className="text-tinte/70 hover:bg-tinte/10 flex h-9 items-center rounded-md px-1.5 sm:hidden"
+        className={joinClasses([
+          'signage flex h-11 min-w-11 items-center justify-center gap-2 rounded-md text-sm transition-colors sm:hidden',
+          isExpanded ? 'text-tinte/70 hover:bg-tinte/10' : 'px-3',
+          // A set filter hides part of the map, so the folded button shows it like a pressed step
+          !isExpanded && (value === 0 ? 'hover:bg-tinte/10' : 'bg-tinte text-firn'),
+        ])}
       >
         <MountainGlyph />
+        {!isExpanded && fill(app.altitudeCurrent, { step: stepLabel(value) })}
       </button>
       <span aria-hidden="true" className="text-tinte/70 mx-1.5 hidden sm:flex">
         <MountainGlyph />
@@ -59,21 +70,21 @@ export const AltitudeFilter: FC<Props> = ({ value, onChange }) => {
             aria-label={step === 0 ? app.altitudeAllLabel : fill(app.altitudeFrom, { altitude })}
             data-test-id={`altitude-${step}`}
             onClick={() => {
-              // Folded, the current step is the handle that opens the row
-              if (isOn) {
-                setExpanded(true);
-              } else {
+              if (!isOn) {
                 onChange(step);
-                setExpanded(false);
               }
+
+              setExpanded(false);
+              // Folding hides the tapped step; where the row stays open the handle is hidden and keeps no focus
+              handleRef.current?.focus();
             }}
             className={joinClasses([
-              'signage h-9 items-center rounded-md px-2.5 text-sm transition-colors',
-              isOn || isExpanded ? 'flex' : 'hidden sm:flex',
+              'signage h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm transition-colors sm:px-2.5 sm:pointer-fine:h-9 sm:pointer-fine:min-w-0',
+              isExpanded ? 'flex' : 'hidden sm:flex',
               isOn ? 'bg-tinte text-firn' : 'text-tinte/70 hover:bg-tinte/10',
             ])}
           >
-            {step === 0 ? app.altitudeAll : fill(app.altitudeStep, { altitude })}
+            {stepLabel(step)}
           </button>
         );
       })}

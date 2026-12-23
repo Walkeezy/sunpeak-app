@@ -47,6 +47,8 @@ export type Messages = {
     altitudeAll: string;
     altitudeAllLabel: string;
     altitudeStep: string;
+    // The folded filter on phones; {step} is one of the two above
+    altitudeCurrent: string;
     altitudeFrom: string;
     // Toasts when a search result or a shared link changes what the map hides
     altitudeFilterLifted: string;

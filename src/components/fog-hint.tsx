@@ -31,7 +31,7 @@ export const FogHint: FC<Props> = ({ boundary, minAltitude, onChange }) => {
       data-test-id="fog-hint"
       onClick={() => onChange(isOn ? 0 : step)}
       className={joinClasses([
-        'on-light signage flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm shadow-md transition-colors',
+        'on-light signage flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm shadow-md transition-colors sm:pointer-fine:h-9',
         isOn ? 'bg-tinte text-sonne' : 'bg-sonne text-tinte hover:bg-firn',
       ])}
     >

@@ -58,7 +58,11 @@ export const DataStatusBanner: FC<Props> = ({ kind, message, onDismiss }) => {
           type="button"
           onClick={onDismiss}
           aria-label={app.dismiss}
-          className={joinClasses(['flex size-9 shrink-0 items-center justify-center rounded-md', dismiss])}
+          className={joinClasses([
+            // The negative margin keeps the toast's height
+            '-my-1 flex size-11 shrink-0 items-center justify-center rounded-md sm:pointer-fine:my-0 sm:pointer-fine:size-9',
+            dismiss,
+          ])}
         >
           <CloseIcon size={16} />
         </button>
