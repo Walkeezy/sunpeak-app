@@ -128,8 +128,10 @@ export const CamOverlay: FC<Props> = ({ webcam, nearest, refreshQuery, onClose }
     <img
       src={withRefreshQuery(webcamSrc, refreshQuery)}
       className={joinClasses([
-        // A panorama keeps its height and scrolls sideways; any other picture fits the screen whole
-        webcam.panorama ? 'mx-auto h-full w-auto max-w-none' : 'block h-auto max-h-[70vh] w-auto max-w-full lg:max-h-[76vh]',
+        // A panorama keeps its height and scrolls sideways; any other picture is shown whole
+        webcam.panorama
+          ? 'mx-auto h-full w-auto max-w-none'
+          : 'block h-auto max-h-[52dvh] w-auto max-w-full sm:max-h-[62dvh]',
         (loading || failed) && 'opacity-0',
       ])}
       onLoad={() => setLoading(false)}
@@ -139,20 +141,26 @@ export const CamOverlay: FC<Props> = ({ webcam, nearest, refreshQuery, onClose }
   );
 
   return (
-    <div className="bg-nacht/70 fixed inset-0 z-[1100] flex items-center justify-center overflow-hidden p-3 lg:px-[8vw]">
+    // A sheet from the bottom edge on phones, where the thumb is; a card in the middle of wider screens
+    <div className="bg-tinte/70 fixed inset-0 z-[1100] flex items-end justify-center overflow-hidden p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] sm:items-center sm:p-6">
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={webcam.name}
-        className="motion-safe:animate-rise relative z-10 flex w-full max-w-full flex-col items-center"
+        className={joinClasses([
+          'motion-safe:animate-rise bg-tinte text-firn relative z-10 flex max-h-full w-full flex-col overflow-y-auto rounded-[26px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),0_8px_32px_rgb(0_0_0/0.5)]',
+          // A picture sets the card's width, a panorama takes what the screen has
+          webcam.panorama ? 'sm:max-w-6xl' : 'sm:w-auto sm:max-w-full sm:min-w-[30rem]',
+        ])}
       >
         <div
           className={joinClasses([
-            'bg-schiefer relative max-w-full overflow-hidden rounded-lg shadow-2xl',
+            'bg-nacht relative shrink-0 overflow-hidden',
+            webcam.panorama ? 'h-[40dvh] sm:h-[58dvh]' : 'flex items-center justify-center',
             // Room for the spinner and the error text until the picture has its own size
-            webcam.panorama ? 'h-[50vh] w-full lg:h-[76vh]' : 'min-h-[12rem] min-w-[16rem]',
+            !webcam.panorama && (loading || failed) && 'min-h-[12rem]',
           ])}
         >
           <button
@@ -160,7 +168,7 @@ export const CamOverlay: FC<Props> = ({ webcam, nearest, refreshQuery, onClose }
             ref={closeButtonRef}
             onClick={onClose}
             aria-label={app.closeWebcam}
-            className="on-light bg-firn/90 text-tinte absolute top-2 right-2 z-10 flex size-11 items-center justify-center rounded-full shadow-md transition-colors hover:bg-white"
+            className="bg-tinte/80 text-firn hover:bg-tinte absolute top-2 right-2 z-10 flex size-11 items-center justify-center rounded-full transition-colors"
           >
             <CloseIcon />
           </button>

@@ -17,11 +17,11 @@ type Props = {
   onDismiss?: () => void;
 };
 
-// Errors in alpenglow red, everything else on snow: the sun's yellow stays with the sun
+// Errors in alpenglow red, everything else on the dock's dark glass: the sun's yellow stays with the sun
 const styles: Record<Kind, { toast: string; dismiss: string; icon: FC }> = {
   error: { toast: 'bg-glut text-firn', dismiss: 'hover:bg-firn/15', icon: () => <WarningIcon size={18} /> },
-  success: { toast: 'on-light bg-firn text-tinte', dismiss: 'hover:bg-tinte/10', icon: () => <CheckIcon size={18} /> },
-  loading: { toast: 'on-light bg-firn text-tinte', dismiss: 'hover:bg-tinte/10', icon: () => <LoadingIcon size={18} /> },
+  success: { toast: 'glass text-firn', dismiss: 'hover:bg-white/10', icon: () => <CheckIcon size={18} /> },
+  loading: { toast: 'glass text-firn', dismiss: 'hover:bg-white/10', icon: () => <LoadingIcon size={18} /> },
 };
 
 // Floats over the map instead of pushing it down, so a message never moves the view
@@ -44,7 +44,7 @@ export const DataStatusBanner: FC<Props> = ({ kind, message, onDismiss }) => {
       role={kind === 'error' ? 'alert' : 'status'}
       data-test-id="data-status-banner"
       className={joinClasses([
-        'signage motion-safe:animate-rise pointer-events-auto flex min-h-11 w-full max-w-md items-center gap-3 rounded-lg py-1.5 pl-3.5 text-sm shadow-lg',
+        'signage motion-safe:animate-rise pointer-events-auto flex min-h-11 w-full max-w-md items-center gap-3 rounded-2xl py-1.5 pl-3.5 text-sm shadow-lg',
         onDismiss ? 'pr-1.5' : 'pr-4',
         toast,
       ])}
@@ -60,7 +60,7 @@ export const DataStatusBanner: FC<Props> = ({ kind, message, onDismiss }) => {
           aria-label={app.dismiss}
           className={joinClasses([
             // The negative margin keeps the toast's height
-            '-my-1 flex size-11 shrink-0 items-center justify-center rounded-md sm:pointer-fine:my-0 sm:pointer-fine:size-9',
+            '-my-1 flex size-11 shrink-0 items-center justify-center rounded-full sm:pointer-fine:my-0 sm:pointer-fine:size-9',
             dismiss,
           ])}
         >

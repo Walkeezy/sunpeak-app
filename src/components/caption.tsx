@@ -6,11 +6,11 @@ import { SITE_URL } from '@/config';
 import { fill } from '@/i18n/format';
 import { useLocale, useMessages } from '@/i18n/messages-provider';
 import type { Webcam } from '@/services/webcamData';
+import { joinClasses } from '@/utils/joinClasses';
 import type { NearestStation } from '@/utils/nearestStation';
 import { webcamPagePath } from '@/utils/paths';
-import { stationReadingsLine, stationSource } from '@/utils/stationReadings';
+import { stationFacts, stationSource } from '@/utils/stationReadings';
 import { webcamSubtitle } from '@/utils/webcamSubtitle';
-import { iconButtonClasses } from './icon-button';
 import { CheckIcon } from './icons/check';
 import { LinkIcon } from './icons/link';
 import { ShareIcon } from './icons/share';
@@ -21,8 +21,11 @@ type Props = {
   nearest?: NearestStation;
 };
 
-// Name over town and the nearest station's readings, quiet on the dimmed map; the yellow link icon is the only accent.
-// The name leads to the webcam's own page, the share button hands that page on
+const textButtonClasses =
+  'signage flex h-11 items-center gap-1.5 rounded-lg px-1.5 text-sm whitespace-nowrap transition-colors hover:bg-white/10';
+
+// Under the picture of an open webcam: its name and place, what the nearest station measures, and where to go
+// from here. The webcam's own page is the main way on; sharing and the webcam's site stay quiet beside it
 export const Caption: FC<Props> = ({ webcam, nearest }) => {
   const messages = useMessages();
   const { app } = messages;
@@ -66,61 +69,79 @@ export const Caption: FC<Props> = ({ webcam, nearest }) => {
   };
 
   return (
-    // Its own backing, since on short phones it lies over the map's controls
-    <div className="text-firn bg-nacht/85 mt-2 flex w-full max-w-xl flex-col items-center rounded-lg px-2 py-2">
-      <div className="flex w-full items-center justify-center gap-1">
-        <span className="flex min-w-0 flex-col leading-tight">
-          <NextLink
-            href={pagePath}
-            title={app.webcamPage}
-            className="signage decoration-sonne/60 hover:decoration-sonne truncate text-lg underline decoration-2 underline-offset-4 transition-colors"
-          >
-            {name}
-          </NextLink>
-          {details && <span className="text-firn/70 truncate text-sm">{details}</span>}
-        </span>
-        <span className="relative flex shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              void share();
-            }}
-            aria-label={app.share}
-            title={app.share}
-            className={iconButtonClasses}
-          >
-            {copied ? <CheckIcon size={18} /> : <ShareIcon size={18} />}
-          </button>
-          <span
-            role="status"
-            className={
-              copied
-                ? 'signage bg-firn text-tinte absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md px-2 py-1 text-xs shadow-md'
-                : 'sr-only'
-            }
-          >
-            {copied ? app.linkCopied : ''}
-          </span>
-        </span>
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={fill(app.openWebcamSite, { name })}
-          title={fill(app.openWebcamSite, { name })}
-          className={`${iconButtonClasses} text-sonne shrink-0`}
-        >
-          <LinkIcon />
-        </a>
-      </div>
-      {nearest && (
-        <div data-test-id="caption-station" className="mt-1 text-center text-sm text-balance">
-          <p className="signage">{stationReadingsLine(nearest.station, messages, locale)}</p>
-          <p className="text-firn/70">
-            {stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale)}
-          </p>
+    <div className="flex flex-col gap-5 p-5 pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pb-5">
+      <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <h2 className="signage text-[28px] leading-none text-balance">{name}</h2>
+          {details && <p className="text-firn/70 text-[15px] leading-snug">{details}</p>}
         </div>
-      )}
+        {nearest && (
+          <div data-test-id="caption-station" className="flex flex-col gap-2.5">
+            <dl className="flex flex-wrap gap-x-6 gap-y-3">
+              {stationFacts(nearest.station, messages, locale).map(({ label, value, isSunny }) => (
+                <div key={label} className="flex flex-col-reverse gap-1.5">
+                  <dt className="text-firn/70 text-xs leading-tight">{label}</dt>
+                  <dd
+                    className={joinClasses([
+                      'signage flex items-center gap-1.5 text-[22px] leading-none whitespace-nowrap',
+                      isSunny && 'text-sonne',
+                    ])}
+                  >
+                    {isSunny && <span aria-hidden="true" className="bg-sonne size-2 shrink-0 rounded-full" />}
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-firn/70 text-[13px] leading-snug text-balance">
+              {stationSource(nearest.station, nearest.distanceKm, webcam.altitude, messages, locale)}
+            </p>
+          </div>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-col gap-0.5 sm:w-[19rem]">
+        <NextLink
+          href={pagePath}
+          className="signage bg-firn text-tinte flex h-12 items-center justify-center rounded-[14px] px-4 text-[15px] transition-colors hover:bg-white"
+        >
+          {app.webcamPage}
+        </NextLink>
+        <div className="flex justify-between">
+          <span className="relative flex">
+            <button
+              type="button"
+              onClick={() => {
+                void share();
+              }}
+              className={textButtonClasses}
+            >
+              {copied ? <CheckIcon size={16} /> : <ShareIcon size={16} />}
+              {app.share}
+            </button>
+            <span
+              role="status"
+              className={
+                copied
+                  ? 'signage bg-firn text-tinte absolute -top-7 left-1/2 -translate-x-1/2 rounded-md px-2 py-1 text-xs whitespace-nowrap shadow-md'
+                  : 'sr-only'
+              }
+            >
+              {copied ? app.linkCopied : ''}
+            </span>
+          </span>
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={fill(app.openWebcamSite, { name })}
+            title={fill(app.openWebcamSite, { name })}
+            className={textButtonClasses}
+          >
+            <LinkIcon />
+            {app.webcamSite}
+          </a>
+        </div>
+      </div>
     </div>
   );
 };

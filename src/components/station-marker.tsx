@@ -2,6 +2,7 @@ import { DivIcon } from 'leaflet';
 import { type FC, useMemo } from 'react';
 import { Marker } from 'react-leaflet';
 import type { Station } from '@/services/stationData';
+import { isSunny } from '@/utils/stationReadings';
 import { temperatureLabel } from '@/utils/temperatureLabel';
 
 type Props = {
@@ -11,30 +12,24 @@ type Props = {
   onSelect: (stationId: string) => void;
 };
 
-const PILL_SIZE = 32;
-const RING_SIZE = 40;
-const RING_RADIUS = 18.5;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+// Room for a finger; the number itself is smaller
+const ICON_SIZE: [number, number] = [48, 44];
 
-// Yellow arc for the minutes of sunshine out of ten, starting at the top, on a faint light track that marks
-// "measured, but no sun". Light pills and the sun's yellow are what stands out on the night map
-const sunshineRing = (minutes: number) => {
-  const arc = (RING_CIRCUMFERENCE * minutes) / 10;
-  const center = RING_SIZE / 2;
+const DOT_SHADOW = 'shadow-[0_0_3px_var(--color-tinte)]';
 
-  return `<svg class="absolute inset-0 overflow-visible" viewBox="0 0 ${RING_SIZE} ${RING_SIZE}" aria-hidden="true"><circle cx="${center}" cy="${center}" r="${RING_RADIUS}" fill="none" stroke-width="3" class="stroke-firn/30"></circle>${minutes > 0 ? `<circle cx="${center}" cy="${center}" r="${RING_RADIUS}" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="${arc.toFixed(2)} ${RING_CIRCUMFERENCE.toFixed(2)}" transform="rotate(-90 ${center} ${center})" class="stroke-sonne"></circle>` : ''}</svg>`;
+// Filled in the sun's yellow where the sun shines, a hollow ring where it was measured and does not
+const sunDot = (inSun: boolean, size: string) =>
+  `<span class="${size} ${DOT_SHADOW} shrink-0 rounded-full ${inSun ? 'bg-sonne' : 'border-firn/90 border-[1.5px]'}"></span>`;
+
+// Plain markup rather than renderToString, which would ship React's server renderer to the browser. A dot and a
+// number straight on the map: yellow in the sun, snow white otherwise
+const stationIconHtml = (temperature: number | undefined, sunshine: number | undefined) => {
+  const inSun = isSunny(sunshine);
+  const dot = sunshine === undefined ? '' : sunDot(inSun, temperature === undefined ? 'size-3' : 'size-[7px]');
+  const value = temperature === undefined ? '' : `<span>${temperature}°</span>`;
+
+  return `<div class="flex h-full w-full cursor-pointer items-center justify-center select-none"><span class="station-value signage halo flex items-center gap-1 font-sans text-sm leading-none whitespace-nowrap ${inSun ? 'text-sonne' : 'text-firn'}">${dot}${value}</span></div>`;
 };
-
-const temperaturePill = (value: number) =>
-  `<div class="bg-firn border-nacht/20 text-tinte signage absolute top-1/2 left-1/2 flex size-8 -translate-1/2 items-center justify-center rounded-full border font-sans text-[11px] shadow-md"><span class="ml-[2px]">${value}°</span></div>`;
-
-// Without the temperature layer the ring surrounds a small sun: yellow when it shone at all
-const sunDot = (minutes: number) =>
-  `<div class="${minutes > 0 ? 'bg-sonne' : 'bg-nebel'} border-firn absolute top-1/2 left-1/2 size-5 -translate-1/2 rounded-full border shadow-md"></div>`;
-
-// Plain markup rather than renderToString, which would ship React's server renderer to the browser
-const stationIconHtml = (temperature: number | undefined, sunshine: number | undefined) =>
-  `<div class="relative h-full w-full cursor-pointer select-none">${sunshine === undefined ? '' : sunshineRing(sunshine)}${temperature === undefined ? sunDot(sunshine ?? 0) : temperaturePill(temperature)}</div>`;
 
 // One marker per weather station for the temperature and sunshine layers; a tap opens the station popup
 export const StationMarker: FC<Props> = ({ station, showTemperature, showSunshine, onSelect }) => {
@@ -42,11 +37,10 @@ export const StationMarker: FC<Props> = ({ station, showTemperature, showSunshin
   const sunshine = showSunshine ? station.sunshine : undefined;
   const hasContent = temperature !== undefined || sunshine !== undefined;
 
-  const icon = useMemo(() => {
-    const size = sunshine === undefined ? PILL_SIZE : RING_SIZE;
-
-    return new DivIcon({ className: '', iconSize: [size, size], html: stationIconHtml(temperature, sunshine) });
-  }, [temperature, sunshine]);
+  const icon = useMemo(
+    () => new DivIcon({ className: '', iconSize: ICON_SIZE, html: stationIconHtml(temperature, sunshine) }),
+    [temperature, sunshine],
+  );
   const eventHandlers = useMemo(() => ({ click: () => onSelect(station.id) }), [onSelect, station.id]);
 
   if (!hasContent) {
