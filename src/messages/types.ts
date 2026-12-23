@@ -43,6 +43,9 @@ export type Messages = {
     imageUnavailable: string;
     openWebcamSite: string;
     webcamAltitude: string;
+    // Webcams whose thumbnails would cover each other share one on the map
+    webcamStack: string;
+    webcamStackHeading: string;
     altitudeLegend: string;
     altitudeAll: string;
     altitudeAllLabel: string;

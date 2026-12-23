@@ -215,6 +215,40 @@
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-firn) 75%, transparent);
 }
 
+/* A stack: webcams whose thumbnails would cover each other share the highest one's. A second edge behind it and
+   the count say that there is more than one */
+.webcam-icon-stack .webcam-thumb {
+  box-shadow:
+    0 0 0 1.5px var(--color-firn),
+    4px -4px 0 0 var(--color-schiefer),
+    4px -4px 0 1.5px color-mix(in srgb, var(--color-firn) 75%, transparent),
+    0 4px 12px rgb(0 0 0 / 0.5);
+}
+
+.webcam-count {
+  position: absolute;
+  top: -10px;
+  right: -11px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--color-firn);
+  color: var(--color-tinte);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+/* A small thumbnail keeps its count at its own corner */
+.webcam-icon-low .webcam-count {
+  top: -4px;
+  right: -5px;
+}
+
 /* The name under a webcam. Hidden until placeCamLabels finds room for it */
 .webcam-label {
   position: absolute;

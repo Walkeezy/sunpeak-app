@@ -47,6 +47,8 @@ export const en: Messages = {
     imageUnavailable: 'This webcam image is currently unavailable',
     openWebcamSite: "Open {name} on the webcam's site",
     webcamAltitude: '{altitude} m above sea level',
+    webcamStack: '{count} webcams around {name}',
+    webcamStackHeading: '{count} webcams at this spot',
     altitudeLegend: 'Minimum altitude',
     altitudeAll: 'All',
     altitudeAllLabel: 'All altitudes',
@@ -107,7 +109,7 @@ export const en: Messages = {
       'Live webcams from all over Switzerland on one map, with the current temperature and wind beside them. Look before you go, and find out where the sun is shining today.',
     webcamsTerm: 'Webcams',
     webcamsDetail:
-      "Collected by hand and loaded straight from their public addresses. Tap one on the map for the full picture and a link to the webcam's own site, or {browse}.",
+      "Collected by hand and loaded straight from their public addresses. Tap one on the map for the full picture and a link to the webcam's own site, or {browse}. Where several stand close together, the map shows one picture with their number: a tap on it zooms in or lists them.",
     browseWebcams: 'browse all webcams',
     weatherTerm: 'Weather data',
     weatherDetail:

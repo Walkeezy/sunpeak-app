@@ -39,6 +39,7 @@ Success means the product grows: more people find it, mainly through search, and
 Capabilities:
 
 - Interactive map of Switzerland with toggleable layers: webcams, temperature, sunshine, gusts.
+- Webcams whose thumbnails would cover each other share one thumbnail with their number. A tap on it zooms in until they stand apart, or lists them where they share a spot.
 - Webcam overlay with the full image, altitude, the readings of the nearest weather station (temperature, gusts, sunshine, measurement time), share link and a link to the webcam's own website.
 - Weather station details: temperature, gusts with direction, sunshine minutes out of the last ten, measurement time.
 - Minimum altitude filter, plus an estimated fog boundary or inversion hint. The filter step that shows only places above it is marked, and webcams below the fog boundary are drawn smaller.
