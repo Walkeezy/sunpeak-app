@@ -76,6 +76,27 @@
   }
 }
 
+/* Since iOS 26 an installed app gets a system blur over the top of the page, the header with it. iOS drops the blur
+   once it finds a fixed, full-width box with a background colour at the top edge, and paints that colour behind the
+   status bar instead. The box has to be more than 10px tall. Clipped to text it paints nothing itself */
+.status-bar-edge {
+  display: none;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .status-bar-edge {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2000;
+    height: 11px;
+    pointer-events: none;
+    background-color: var(--color-tinte);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
 /* Leaflet chrome in the app's own colours. With :root the rule outweighs Leaflet's own grey and Helvetica, which
    otherwise win because Leaflet's stylesheet loads later: the header floats over the map, so its background shows */
 :root .leaflet-container {
