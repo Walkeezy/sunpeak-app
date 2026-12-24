@@ -19,10 +19,12 @@ export const metadata: Metadata = {
   creator: 'Kevin Walker',
   applicationName: 'Sunpeak',
   manifest: '/manifest.json',
+  // No statusBarStyle: with "black-translucent" the installed app draws under the status bar, and since iOS 26 the
+  // system blurs that edge of the page, the header with it. A page can't turn the blur off. Without the key Next
+  // writes "default": the app starts below the status bar, which takes the page's colour
   appleWebApp: {
     capable: true,
     title: 'Sunpeak',
-    statusBarStyle: 'black-translucent',
     startupImage: splashScreens,
   },
   icons: [
