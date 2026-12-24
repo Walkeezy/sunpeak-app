@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   creator: 'Kevin Walker',
   applicationName: 'Sunpeak',
   manifest: '/manifest.json',
-  // No statusBarStyle: with "black-translucent" the installed app draws under the status bar, and since iOS 26 the
-  // system blurs that edge of the page, the header with it. A page can't turn the blur off. Without the key Next
-  // writes "default": the app starts below the status bar, which takes the page's colour
+  // No statusBarStyle: with "black-translucent" the installed app draws under the status bar, and iOS 26 then keeps
+  // its blur over the top of the page whatever the page does. Without the key Next writes "default": the app starts
+  // below the status bar, and the .status-bar-edge strip gives that bar its colour and ends the blur
   appleWebApp: {
     capable: true,
     title: 'Sunpeak',
@@ -52,6 +52,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   return (
     <html lang={locale} className={`${archivo.variable} bg-tinte font-sans antialiased`}>
       <body className="bg-tinte text-firn">
+        <div className="status-bar-edge" aria-hidden="true" />
         <MessagesProvider locale={locale} messages={clientMessages(getMessages(locale))}>
           {children}
         </MessagesProvider>
